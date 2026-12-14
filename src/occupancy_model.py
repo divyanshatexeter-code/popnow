@@ -1,9 +1,9 @@
-"""Layer C of the report: people per home, estimated rather than assumed.
+"""Layer C (occupancy evidence): people per home, estimated rather than assumed.
 
 Public-data version: Census 2021 households by accommodation type (TS044) and
 household residents (TS001) for every LSOA in Test Valley.
 
-Three passes, mirroring the TB13 diagnostic in the report:
+Three passes, a standard test of whether property-type detail improves an estimate:
   Pass 1  one flat district ratio (residents / households)
   Pass 2  property-type ratios pooled across the district (Bayesian)
   Pass 3  property-type ratios plus a local LSOA effect with partial pooling

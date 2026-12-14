@@ -121,6 +121,48 @@ with `group = occupancy_cv_pass2` holds the occupancy cross-validation MAPE and 
 
 Headline numbers from all of the above, written by `run_all.py`.
 
+## 2a. v1 inputs (added 14 Dec 2026)
+
+### `data/raw/voa_ctsop4_1_build_year_testvalley_2026-03-31.csv`
+VOA Council Tax stock of properties, table CTSOP 4.1 (31 March 2026 release, published
+24 Sep 2026, Open Government Licence). One row for the district (`E07000093`) and one
+per 2021 LSOA (81). Pulled in Chrome on 14 Dec 2026; only Test Valley rows kept.
+
+| Column | Meaning |
+|---|---|
+| `ecode` | 2021 LSOA code, or `E07000093` for the district |
+| `bp_2009` … `bp_2026` | Properties by build year, all council tax bands. Rounded to the nearest 10 by VOA; `c` means 1–4 (suppressed). `bp_2026` covers January–March only. |
+| `all_properties` | All properties at 31 March 2026 (matches `data/samples/voa_ctsop1_1_testvalley_2026-03-31.csv`) |
+
+### `data/raw/brighton_hove_lsoa.csv` (second district)
+Brighton and Hove (E06000043), 165 LSOAs, pulled from the Nomis API on 14 Dec 2026
+(Nomis area 1778384937, LSOAs TYPE151). Column totals were checked against the API.
+Same meaning as the Test Valley extract for the columns it shares: `hhT` (TS017),
+`res_TotalAllusu`, `res_Livesinahou`, `res_Livesinacom` (TS001), `mye2011` …
+`mye2025` (NM_2014_1). The TS044 accommodation-type columns are not included yet.
+
+### `data/raw/voa_ctsop4_1_build_year_brightonhove_2026-03-31.csv`
+Same layout as the Test Valley VOA file; district row `E06000043`, 165 LSOA rows.
+Column totals were checked against the published file.
+
+### `data/raw/mhclg_nb1_testvalley_quarterly.csv`
+MHCLG live table NB1 (EPCs for new domestic properties, by local authority and
+quarter), Q4 2008 to Q3 2026. Kept for comparison only; v1 does not use it.
+
+## 2b. v1 outputs in `outputs/v1/` (Test Valley) and `outputs/v1_brighton_hove/`
+
+| File | Contents |
+|---|---|
+| `backtest_detail.csv` | One row per LSOA, origin and horizon: `actual` (household residents), `v1` and its `lo90`/`hi90`, the raw-EPC sensitivity, and the v0 methods re-run on the same truth |
+| `backtest_scores.csv` | Error (`mape`), 90th percentile error, bias, coverage (%) and median width (%) by method, horizon and group |
+| `thresholds.csv` | Each must line of specification 6.3 with the v1 value and PASS/FAIL |
+| `model_health.csv` | Per origin: max R-hat, min bulk/tail ESS, divergences, posterior predictive share (H5), parameter means |
+| `backtest_by_origin.csv` | v1 and own-trend error by origin year and group |
+| `monthly_nowcast_district.csv` | District household residents by month: `household_central` (mean of draws), median, 90% range, `status`, whether new-home data were recorded or extrapolated, and the total with communal residents |
+| `lsoa_nowcast_YYYY-MM.csv` | LSOA central estimate, median, 90% range, communal count, total, rounded figure |
+| `proxy_zone_nowcast_YYYY-MM.csv` | Same for proxy water resource zones (each LSOA whole to the zone with the largest area share) |
+| `summary.json` | Threshold results, health checks, prior predictive check and the latest month |
+
 ## 3. Planned: monthly release table (v1)
 
 One row per area and reference month. Written to `releases/YYYY-MM/estimates.csv`.

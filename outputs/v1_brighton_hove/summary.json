@@ -1,0 +1,149 @@
+{
+  "district": "Brighton and Hove",
+  "run": "full",
+  "origins": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+  ],
+  "draws": 1000,
+  "new_homes_mode": "voa_only",
+  "thresholds": [
+    {
+      "id": "T1",
+      "metric": "mape",
+      "group": "all",
+      "horizon": 1,
+      "must": "< 1.91",
+      "v1": 1.93,
+      "result": "FAIL"
+    },
+    {
+      "id": "T2",
+      "metric": "mape",
+      "group": "high_growth",
+      "horizon": 1,
+      "must": "<= 3.6",
+      "v1": 3.81,
+      "result": "FAIL"
+    },
+    {
+      "id": "T3",
+      "metric": "mape",
+      "group": "established",
+      "horizon": 1,
+      "must": "<= 1.78",
+      "v1": 1.74,
+      "result": "PASS"
+    },
+    {
+      "id": "T4",
+      "metric": "p90_ape",
+      "group": "all",
+      "horizon": 1,
+      "must": "<= 3.74",
+      "v1": 3.7,
+      "result": "PASS"
+    },
+    {
+      "id": "T5",
+      "metric": "bias",
+      "group": "high_growth",
+      "horizon": 1,
+      "must": "-2.0 to 2.0",
+      "v1": 0.28,
+      "result": "PASS"
+    },
+    {
+      "id": "T6",
+      "metric": "bias",
+      "group": "all",
+      "horizon": 1,
+      "must": "-0.5 to 0.5",
+      "v1": 0.36,
+      "result": "PASS"
+    },
+    {
+      "id": "T7",
+      "metric": "coverage90",
+      "group": "all",
+      "horizon": 1,
+      "must": "85.0 to 97.0",
+      "v1": 93.6,
+      "result": "PASS"
+    },
+    {
+      "id": "T8",
+      "metric": "coverage90",
+      "group": "high_growth",
+      "horizon": 1,
+      "must": ">= 80.0",
+      "v1": 89.63,
+      "result": "PASS"
+    },
+    {
+      "id": "T9",
+      "metric": "width90",
+      "group": "all",
+      "horizon": 1,
+      "must": "<= 7.0",
+      "v1": 7.89,
+      "result": "FAIL"
+    },
+    {
+      "id": "T10",
+      "metric": "width90",
+      "group": "high_growth",
+      "horizon": 1,
+      "must": "<= 20.0",
+      "v1": 8.9,
+      "result": "PASS"
+    },
+    {
+      "id": "T11",
+      "metric": "mape",
+      "group": "all",
+      "horizon": 3,
+      "must": "<= 3.44",
+      "v1": 3.47,
+      "result": "FAIL"
+    }
+  ],
+  "all_must_pass": false,
+  "prior_predictive": {
+    "beta_share_1_to_4": 0.992,
+    "change_share_m15_p40": 0.9940568764568765,
+    "change_pct_p01": -10.163281367311635,
+    "change_pct_p99": 16.75068254513463
+  },
+  "nowcast_fit_health": {
+    "max_rhat": 1.0228623794340759,
+    "min_ess_bulk": 185.8346424002281,
+    "min_ess_tail": 140.8800160275168,
+    "divergences": 0
+  },
+  "health_all_pass": {
+    "H2_rhat": false,
+    "H3_ess": false,
+    "H4_divergences": true,
+    "H5_ppc": false
+  },
+  "nowcast": {
+    "month": "2026-12",
+    "household_central": 277933.79373907566,
+    "household_median": 277917.03752692125,
+    "household_lo90": 276628.56419126183,
+    "household_hi90": 279273.28785896406,
+    "communal_held_at_census": 8500.0,
+    "total_central": 286433.79373907566,
+    "voa_last_year": 2025,
+    "epc_last_month": "2026-12",
+    "scale_recent": 1.0
+  }
+}

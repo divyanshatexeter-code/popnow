@@ -1,0 +1,35 @@
+name: monthly nowcast
+
+# Runs on the 3rd of each month at 06:00 UTC, and on demand.
+# It re-fits the model on the data committed to the repository and publishes the
+# outputs as a downloadable artifact. It does not change the repository.
+# Refreshing the input data (EPC, VOA, NB1, GP) is still a manual step: see
+# docs/automation.md.
+on:
+  schedule:
+    - cron: "0 6 3 * *"
+  workflow_dispatch:
+
+jobs:
+  nowcast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-lock.txt
+      - run: python -m pytest -q
+      - name: Full v1 run, Test Valley (back-test + monthly nowcast)
+        run: python scripts/run_v1.py
+      - name: Full v1 run, Brighton and Hove
+        run: python scripts/run_v1.py --district brighton_hove
+      - uses: actions/upload-artifact@v4
+        with:
+          name: popnow-v1-outputs-${{ github.run_number }}
+          path: |
+            outputs/v1/
+            outputs/v1_brighton_hove/
+          retention-days: 400
