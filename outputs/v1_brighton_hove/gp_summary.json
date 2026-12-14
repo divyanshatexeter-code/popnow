@@ -1,12 +1,12 @@
 {
   "district": "Brighton and Hove",
   "mape_all": {
-    "v1_h1": 1.918,
-    "v1_h3": 3.391,
+    "v1_h1": 1.912,
+    "v1_h3": 3.367,
     "gp_ratio_h1": 1.724,
     "gp_ratio_h3": 3.047,
-    "v1_gp_h1": 1.669,
-    "v1_gp_h3": 3.022
+    "v1_gp_h1": 1.675,
+    "v1_gp_h3": 3.023
   },
   "thresholds_v1_gp_pass": 10,
   "thresholds_v1_pass": 8,
@@ -17,5 +17,19 @@
     "jul2025": 323934.0,
     "jul2026": 315179.0
   },
-  "household_mid_anchor": 275670.0
+  "household_mid_anchor": 275670.0,
+  "nowcast": {
+    "month": "2026-12",
+    "list_cleaning_k": 0.1048,
+    "weights": {
+      "established": 0.6000000000000001,
+      "high_growth": 0.9
+    },
+    "v1_household": 277581,
+    "v1_gp_household_corrected": 275838,
+    "v1_gp_household_raw_gp": 273820,
+    "v1_gp_lo90": 274620,
+    "v1_gp_hi90": 277123,
+    "note": "range is v1's range moved by the GP adjustment, not re-estimated"
+  }
 }

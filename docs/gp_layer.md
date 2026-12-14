@@ -120,7 +120,7 @@ recovered.
 |---|---|---|
 | Correlation of excess with 2026 deviation | −0.23 | −0.43 |
 | Slope in 2026 / average placebo slope | −0.069 / −0.038 | −0.169 / −0.027 |
-| k (cleaning per unit of excess) | 0.10 | 0.14 → see run output |
+| k (cleaning per unit of excess) | 0.10 | 0.10 |
 | GP change April 2025 → April 2026, raw | −0.14% | −2.12% |
 | Same, after correction | +0.19% | −0.84% |
 | For comparison: ONS change mid-2024 → mid-2025 | +0.39% | −0.31% |
@@ -137,7 +137,15 @@ using the weights chosen on all back-test origins; the December figure is v1's
 December level times that blend ratio. The 90% range is v1's range moved by the same
 amount, **not** re-estimated.
 
-BH_NOWCAST_PLACEHOLDER
+| December 2026, household residents (provisional) | Test Valley | Brighton and Hove |
+|---|---|---|
+| v1.1 alone | 134,700 | 277,600 |
+| v1.1 + GP, cleaning corrected (90% range) | 134,600 (133,500–135,700) | 275,800 (274,600–277,100) |
+| v1.1 + GP, raw GP (for comparison) | 134,400 | 273,800 |
+
+Blend weights on GP (from all back-test origins): Test Valley 0.5 established, 0.7
+high-growth; Brighton and Hove 0.6 and 0.9. Back-test one-year error of the blend on
+v1.1: Test Valley 1.46% (11 of 11), Brighton and Hove 1.68% (10 of 11, T9 fails).
 
 **Still a candidate, not the default.** Specification 6.7 makes GP the default only if
 the v1 model under it passes all health checks; v1.1 still fails H5 (ranges slightly too

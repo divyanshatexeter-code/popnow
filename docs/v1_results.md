@@ -333,9 +333,40 @@ and H5 (posterior predictive). Three model changes were made. All three were cho
 **What this says [I infer]:** the model is now sharper (narrower ranges, same accuracy),
 and the prior is realistic. The ranges are still slightly too wide **in-sample**,
 although out-of-sample coverage (91.6%) is right on target. Under specification 6.7, v1
-is still not the default while H5 fails. Whether H5 should be judged per origin or on
-the average is a rule question for DV, not something to change quietly after seeing
-the result.
+is still not the default while H5 fails.
+
+**Decision (DV, 14 Dec 2026): H5 stays strict**, judged at every origin, not on the
+average. v1 and the GP layer stay candidates; the January 2027 shadow release is
+labelled as a candidate model. Work continues on the in-sample ranges.
 
 December 2026 (provisional): about **134,700** household residents (v1.1). With the GP
 layer and the 2026 list cleaning modelled: about 134,600 (90% range 133,500 to 135,700).
+
+**Brighton and Hove results [Run]** (`outputs/v1_brighton_hove/`, same v1.1 model,
+restated thresholds unchanged):
+
+| | v1 (section 7b) | v1.1 |
+|---|---|---|
+| Error, all, 1 year | 1.92% | 1.91% (T1 needs < 1.91%: **FAIL** by 0.002 points) |
+| Error, high-growth / established | 3.93% / 1.72% | 3.90% (T2 **FAIL**) / 1.71% |
+| 90% coverage, all | 94.3% | 92.1% |
+| Median 90% width, all | 7.9% | 7.4% (T9 **FAIL**, limit 7.0%) |
+| Error, 3 years | 3.39% | 3.37% (pass) |
+| Thresholds passed | 8 of 11 | 8 of 11 |
+| H1 prior check | pass | pass (99.5% change share, 99.2% people per home) |
+| H2 R-hat / H3 ESS | fail (R-hat to 1.41) | **fail** (R-hat to 1.55, bulk ESS down to 7, at 2018, 2020, 2022, 2023) |
+| H4 divergences | pass | **fail** (2 divergences at origin 2016) |
+| H5 posterior check | fail | **pass** (91–97% at every origin) |
+
+**What this says [I infer]:** v1.1 fixes the ranges in Brighton (H5 now passes and
+ranges are narrower) but not the sampler. The new-homes terms are still not separately
+identified in a city with little building, so Brighton stays a negative result for the
+new-homes layer. The GP blend on v1.1 gives 1.68% one-year error and passes 10 of 11
+thresholds (T9 still fails, as it keeps v1's width).
+
+December 2026 (provisional) [Run]: v1.1 about **277,600** household residents (90%
+range 276,400 to 278,900), plus 8,500 communal. With the GP layer and the 2026 list
+cleaning modelled: about 275,800 (274,600 to 277,100). Without the cleaning correction
+GP would give 273,800, so the correction matters here. These GP-adjusted figures are a
+candidate output only.
+

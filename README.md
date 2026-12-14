@@ -25,12 +25,12 @@ v1 adds the missing evidence: **when new homes are finished** (energy performanc
 | **v1 with new homes** | **1.69%** | **1.29%** | **2.99%** |
 
 - v1 passes all 11 pass/fail thresholds set in advance in [docs/specification.md](docs/specification.md). Its 90% ranges contain the truth 93% of the time and are much narrower than v0's (median width 6.9% against 9.5%).
-- What it does not do well: three years ahead it still undercounts the high-growth areas by about 5%. It does not beat the simple trend in every year (it loses in 3 of 9 years in high-growth areas, worst around the 2021 Census). Two technical model checks narrowly fail, so **v1 is not yet the default model**.
+- What it does not do well: three years ahead it still undercounts the high-growth areas by about 5%. It does not beat the simple trend in every year (it loses in 3 of 9 years in high-growth areas, worst around the 2021 Census). Two technical model checks failed narrowly. Version 1.1 (14 Dec 2026) fixes one of them and narrows the ranges (median width 6.4%, error 1.68%), but its ranges are still slightly too wide on the data it was fitted to in 2 of 9 years, so **v1 is still a candidate, not the default model**.
 - The new-build certificate data released since 2022 holds 20–40% fewer homes than the council tax records. v1 takes the count from council tax records and only the timing from certificates.
 
 **Second district, Brighton and Hove (a city of flats and students):** here a frozen figure is as good as any method (1.91% error against v1's 1.92%), because little is built. Even with monthly new-build records, v1 fails 3 of the 11 thresholds and its sampler does not settle. That is a useful negative result: the new-homes layer earns its place where homes are built, not everywhere. Details in [docs/v1_results.md](docs/v1_results.md#7b-brighton-and-hove-rerun-with-epc-timing-14-dec-2026-later-the-same-day).
 
-**GP registrations (candidate layer):** the change in GP registrations between quarterly releases is the strongest single signal found so far. Blended with v1, one-year error falls to **1.46%** in Test Valley and **1.67%** in Brighton and Hove (10 of 11 thresholds pass there). It is not the default yet, for two reasons. ONS builds its own small-area estimates partly from GP data, so this test flatters it. And the NHS cleaned GP lists in 2026, which would wrongly show Brighton shrinking by about 2.7%. Details in [docs/gp_layer.md](docs/gp_layer.md).
+**GP registrations (candidate layer):** the change in GP registrations between quarterly releases is the strongest single signal found so far. Blended with v1, one-year error falls to **1.46%** in Test Valley and **1.67%** in Brighton and Hove (10 of 11 thresholds pass there). It is not the default yet, for two reasons. ONS builds its own small-area estimates partly from GP data, so this test flatters it. And the NHS cleaned GP lists in 2026, which would wrongly show Brighton shrinking by about 2.7%. Since v1.1 that clean-up is modelled as a one-off step, which removes most of the false fall, but it can only be checked against ONS figures for mid-2026, due in 2027. Details in [docs/gp_layer.md](docs/gp_layer.md).
 
 ![Back-test error by method](outputs/v1/fig_v1_backtest.png)
 
@@ -64,7 +64,7 @@ The honest reading: in established areas every method is within about 1.5%. **Mo
 
 ## Next steps
 - ~~Add a new-homes layer~~ Done in v1 (EPC timing, VOA counts).
-- Fix the two model checks that v1 narrowly fails, then make v1 the default.
+- Fix the last model check (in-sample ranges, H5) that v1.1 narrowly fails, then make v1 the default.
 - Add NHS GP registrations by LSOA (published quarterly at this level) as a timely population signal, with its known over-count modelled.
 - Add a spatial crosswalk from LSOAs to water resource zones (address-weighted) and carry the allocation uncertainty forward.
 - Run a second contrasting district (urban or coastal).

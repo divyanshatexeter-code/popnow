@@ -1,12 +1,12 @@
 id,metric,group,horizon,must,v1_gp,result,v1,v1_result
-T1,mape,all,1,< 1.91,1.67,PASS,1.92,FAIL
-T2,mape,high_growth,1,<= 3.61,3.1,PASS,3.93,FAIL
-T3,mape,established,1,<= 1.78,1.53,PASS,1.72,PASS
-T4,p90_ape,all,1,<= 3.74,3.36,PASS,3.64,PASS
-T5,bias,high_growth,1,-2.0 to 2.0,0.53,PASS,0.53,PASS
-T6,bias,all,1,-0.5 to 0.5,0.49,PASS,0.41,PASS
-T7,coverage90,all,1,85.0 to 97.0,96.23,PASS,94.28,PASS
-T8,coverage90,high_growth,1,>= 80.0,94.81,PASS,91.85,PASS
-T9,width90,all,1,<= 7.0,7.94,FAIL,7.94,FAIL
-T10,width90,high_growth,1,<= 20.0,9.09,PASS,9.09,PASS
-T11,mape,all,3,<= 3.44,3.02,PASS,3.39,PASS
+T1,mape,all,1,< 1.91,1.67,PASS,1.91,FAIL
+T2,mape,high_growth,1,<= 3.61,3.11,PASS,3.9,FAIL
+T3,mape,established,1,<= 1.78,1.53,PASS,1.71,PASS
+T4,p90_ape,all,1,<= 3.74,3.35,PASS,3.65,PASS
+T5,bias,high_growth,1,-2.0 to 2.0,0.49,PASS,0.38,PASS
+T6,bias,all,1,-0.5 to 0.5,0.48,PASS,0.38,PASS
+T7,coverage90,all,1,85.0 to 97.0,94.34,PASS,92.05,PASS
+T8,coverage90,high_growth,1,>= 80.0,95.56,PASS,92.59,PASS
+T9,width90,all,1,<= 7.0,7.38,FAIL,7.38,FAIL
+T10,width90,high_growth,1,<= 20.0,8.77,PASS,8.77,PASS
+T11,mape,all,3,<= 3.44,3.02,PASS,3.37,PASS
