@@ -1,4 +1,4 @@
-"""Sections 5.4, 6 and 8 of the report on public data: does a dynamic, uncertainty-aware
+"""Back-test on public data: does a dynamic, uncertainty-aware
 estimate beat a frozen figure, and are its intervals honest?
 
 Data: ONS small-area population estimates (mid-year, 2011-2025) for Test Valley LSOAs.
