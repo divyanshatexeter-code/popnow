@@ -370,3 +370,48 @@ cleaning modelled: about 275,800 (274,600 to 277,100). Without the cleaning corr
 GP would give 273,800, so the correction matters here. These GP-adjusted figures are a
 candidate output only.
 
+## 9. Sampler fix: the delay summed out (14 Dec 2026, evening)
+
+**Problem [Run].** In Brighton and Hove the sampler did not settle (H2, H3): R-hat up to
+1.55 and effective sample size down to 7 at origins 2018, 2020, 2022 and 2023. Re-fitting
+single origins showed why: the delay from energy certificate to residents counted had
+two separate peaks (chains sat near 9.4 months or wandered around 6), and `beta`,
+`gamma` and a few LSOA noise scales moved with it. With a few large, lumpy completions,
+moving the delay by a month moves whole blocks of new homes from one year to the next,
+so the likelihood is bumpy in the delay. NUTS cannot jump between such peaks.
+
+**Fix.** The delay is now a whole number of months, 0 to 11, and is summed out of the
+likelihood exactly (12 terms, prior weights from the same TruncatedNormal(3, 2) as
+before) instead of being sampled. A delay for each posterior draw is then drawn from its
+conditional weights, so the forecasts still carry delay uncertainty. The prior check (H1)
+draws the delay from the same 12 weights. Fitting takes about 3 times longer.
+Thresholds unchanged. Logged in the specification change log.
+
+**Results [Run]:**
+
+| | Test Valley before → after | Brighton and Hove before → after |
+|---|---|---|
+| Error, all, 1 year | 1.68% → 1.68% | 1.91% → **1.90%** (T1 now passes: < 1.91%) |
+| Error, high-growth | 2.95% → 2.95% | 3.90% → 3.84% (T2 still fails, ≤ 3.61%) |
+| Median 90% width | 6.42% → 6.40% | 7.38% → 7.42% (T9 still fails, ≤ 7.0%) |
+| Thresholds passed | 11 of 11 | 8 → **9 of 11** |
+| H1 prior check | pass | pass |
+| H2 R-hat (max over origins) | pass | 1.55 → **1.008 (pass)** |
+| H3 effective sample size (min) | pass | 7 → **1,056 (pass)** |
+| H4 divergences | pass | 2 → **0 (pass)** |
+| H5 in-sample coverage | fails 2016, 2023 → **fails 2016 only** (98.8%) | passed → **fails 2019 only** (98.2%) |
+| Delay estimate | about 3 months | about 3 months at every origin (was 2 to 9) |
+
+**What this says [I infer]:** the sampler problem was the delay, not a deeper failure of
+the model in Brighton. With it fixed, all fitting checks pass in both districts, and
+Brighton's 1-year error now edges under the frozen figure. That margin (0.01 points) is
+far inside the noise, so the honest summary stays the same: where little is built, the
+new-homes layer adds almost nothing. H5 now fails at exactly one origin in each district,
+both by one LSOA too many inside the range (Test Valley 80 of 81, limit 78; Brighton 162
+of 165, limit 160). Under DV's decision to keep H5 strict, v1 stays a candidate.
+
+December 2026 (provisional) [Run]: Test Valley about 134,700 household residents (90%
+range 133,700 to 135,800); Brighton and Hove about 277,600 (276,400 to 278,900).
+GP-adjusted candidates: 134,600 and 275,900. GP blend back-test: 1.46% (11 of 11) and
+1.67% (10 of 11).
+

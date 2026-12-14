@@ -44,3 +44,26 @@ def test_monthly_matches_annual_without_noise():
     H2 = H.copy()
     _, level = v1.monthly_nowcast(H2, homes, post, 2024, "2025-06", np.random.default_rng(0))
     assert np.allclose(level[:, 0], annual, rtol=0.01)
+
+
+def test_delay_draws_follow_weights():
+    """With the delay summed out, posterior_draws picks one delay per draw from its weights."""
+    import types
+    import xarray as xr
+    from src import v1_model as m
+    C, D, n, Y = 2, 500, 3, 2
+    w = np.zeros((C, D, len(m.DELAY_GRID)))
+    w[..., 4] = 0.75
+    w[..., 9] = 0.25
+    sc = lambda *s: np.ones((C, D) + s)
+    post = xr.Dataset({
+        "beta": (("chain", "draw"), sc()), "gamma": (("chain", "draw"), sc()),
+        "omega": (("chain", "draw"), sc()), "tau_t": (("chain", "draw"), sc()),
+        "r": (("chain", "draw", "n"), sc(n)), "s": (("chain", "draw", "n"), sc(n)),
+        "eta": (("chain", "draw", "y"), sc(Y)),
+        "delay_weights": (("chain", "draw", "k"), w)})
+    out = m.posterior_draws(types.SimpleNamespace(posterior=post))
+    d = out["delay_months"]
+    assert set(np.unique(d)) <= {4.0, 9.0}
+    assert abs((d == 4).mean() - 0.75) < 0.05
+    assert abs(m.DELAY_PRIOR.sum() - 1) < 1e-12

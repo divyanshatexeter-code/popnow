@@ -31,6 +31,13 @@ NU = 4
 ESTIMATE_NU = True
 TAU_S_PRIOR = 0.25  # spread of noise scale between LSOAs (was 0.5; changed 14 Dec 2026, see spec change log)
 OCC_PRIOR = (3, 2)  # Beta prior: mean 0.6 of new homes occupied in their completion year
+# Delay from energy certificate to residents counted, in whole months 0..11. It is summed
+# out of the likelihood instead of sampled: with lumpy completions the likelihood in the
+# delay has several separated peaks and NUTS chains got stuck in different ones
+# (Brighton and Hove, R-hat up to 1.55). Changed 14 Dec 2026, see specification change log.
+DELAY_GRID = np.arange(12)
+_dg = np.exp(-0.5 * ((DELAY_GRID - 3) / 2.0) ** 2)
+DELAY_PRIOR = _dg / _dg.sum()  # discretised TruncatedNormal(3, 2) on 0..11, as before
 
 
 def load_truth(path="data/raw/test_valley_lsoa.csv"):
@@ -77,7 +84,7 @@ def training_arrays(H, homes, origin):
     return i_idx, t_arr, prev, y, e_idx
 
 
-def build_model(H, homes, origin, pph_prior):
+def build_model(H, homes, origin, pph_prior, prior_only=False):
     i_idx, t_arr, prev, y, e_idx = training_arrays(H, homes, origin)
     years = list(range(FIRST_TRAIN_YEAR, origin + 1))
     t_idx = t_arr - FIRST_TRAIN_YEAR
@@ -90,7 +97,6 @@ def build_model(H, homes, origin, pph_prior):
         pph_new = pm.TruncatedNormal("pph_new", mu=pph_prior, sigma=0.5, lower=0)
         occ = pm.Beta("occ_first_year", OCC_PRIOR[0], OCC_PRIOR[1])
         beta = pm.Deterministic("beta", pph_new * occ)
-        d = pm.TruncatedNormal("delay_months", mu=3, sigma=2, lower=0, upper=11)
         r0 = pm.Normal("r0", 0, 0.01)
         tau_r = pm.HalfNormal("tau_r", 0.01)
         z_r = pm.Normal("z_r", 0, 1, shape=n)
@@ -101,17 +107,34 @@ def build_model(H, homes, origin, pph_prior):
         s = pm.Deterministic("s", pt.exp(log_s0 + tau_s * z_s))
         gamma = pm.HalfNormal("gamma", 0.2)  # estates fill up, they do not empty
         omega = pm.HalfNormal("omega", 0.5)
-        N = _interp_pt(C, i_idx, e_idx - d) - _interp_pt(C, i_idx, e_idx - 12 - d)
-        R = _interp_pt(C, i_idx, e_idx - 12 - d) - _interp_pt(C, i_idx, e_idx - 12 * (1 + RECENT_YEARS) - d)
-        mu = prev * r[i_idx] + beta * N + gamma * R
         # Year-level noise scale: some years (e.g. Census rebasing) are noisier for all LSOAs
         tau_t = pm.HalfNormal("tau_t", 0.5)
         z_t = pm.Normal("z_t", 0, 1, shape=len(years))
         eta = pm.Deterministic("eta", tau_t * z_t)
-        sigma = pt.sqrt((s[i_idx] * pt.exp(eta[t_idx]) * prev) ** 2 + (omega * N) ** 2)
+        scale = s[i_idx] * pt.exp(eta[t_idx]) * prev
         # Tail weight estimated from the data (Gamma(2, 0.1) prior, Juarez and Steel 2010)
         nu = pm.Gamma("nu", 2, 0.1) if ESTIMATE_NU else NU
-        pm.StudentT("dH", nu=nu, mu=mu, sigma=sigma, observed=y)
+
+        def mean_sd(d):
+            N = _interp_pt(C, i_idx, e_idx - d) - _interp_pt(C, i_idx, e_idx - 12 - d)
+            R = _interp_pt(C, i_idx, e_idx - 12 - d) - _interp_pt(C, i_idx, e_idx - 12 * (1 + RECENT_YEARS) - d)
+            return prev * r[i_idx] + beta * N + gamma * R, pt.sqrt(scale ** 2 + (omega * N) ** 2)
+
+        if prior_only:
+            # Prior predictive (H1): draw the delay, then the changes
+            d = pm.Categorical("delay_months", p=DELAY_PRIOR)
+            mu, sigma = mean_sd(d)
+            pm.StudentT("dH", nu=nu, mu=mu, sigma=sigma, observed=y)
+        else:
+            # Sum the delay out: log p(y) = logsumexp_k [log prior_k + sum_obs log p(y | d = k)]
+            lls = []
+            for k in DELAY_GRID:
+                mu, sigma = mean_sd(float(k))
+                lls.append(pm.logp(pm.StudentT.dist(nu=nu, mu=mu, sigma=sigma), y).sum())
+            lp = pt.stack(lls) + np.log(DELAY_PRIOR)
+            pm.Potential("dH_marginal", pt.logsumexp(lp))
+            # posterior probability of each delay, given the other parameters
+            pm.Deterministic("delay_weights", pt.exp(lp - pt.logsumexp(lp)))
     return model, (i_idx, prev, y, e_idx)
 
 
@@ -127,9 +150,16 @@ def posterior_draws(idata):
     p = idata.posterior
     p = p.to_dataset() if hasattr(p, "to_dataset") else p  # ArviZ 1.x returns a DataTree
     p = p.stack(sample=("chain", "draw"))
-    keys = ["beta", "gamma", "delay_months", "r", "s", "omega", "tau_t", "eta"] + (["nu"] if "nu" in p else [])
+    keys = ["beta", "gamma", "r", "s", "omega", "tau_t", "eta"] + (["nu"] if "nu" in p else [])
     out = {k: p[k].values for k in keys}
     S = out["beta"].size
+    if "delay_weights" in p:
+        # one delay per draw, from its conditional posterior weights
+        w = np.asarray(p["delay_weights"].values).reshape(-1, S).T  # S x 12
+        u = np.random.default_rng(1).random(S)[:, None]
+        out["delay_months"] = DELAY_GRID[(w.cumsum(1) < u).sum(1).clip(0, len(DELAY_GRID) - 1)].astype(float)
+    else:
+        out["delay_months"] = p["delay_months"].values
     out["r"], out["s"], out["eta"] = (out["r"].reshape(-1, S), out["s"].reshape(-1, S),
                                       out["eta"].reshape(-1, S))
     out["first_year"] = FIRST_TRAIN_YEAR
@@ -163,7 +193,7 @@ def simulate_years(H_start, homes, start_year, end_year, post, rng):
 
 
 def diagnostics(idata):
-    summ = az.summary(idata, var_names=["pph_new", "occ_first_year", "beta", "gamma", "delay_months",
+    summ = az.summary(idata, var_names=["pph_new", "occ_first_year", "beta", "gamma",
                                         "r0", "tau_r", "r", "log_s0", "tau_s", "s", "omega",
                                         "tau_t", "eta"] + (["nu"] if "nu" in idata.posterior else []))
     return dict(max_rhat=float(summ.r_hat.max()), min_ess_bulk=float(summ.ess_bulk.min()),
@@ -182,7 +212,7 @@ def posterior_predictive_share(H, homes, origin, post, rng):
 
 def prior_predictive(H, homes, origin, pph_prior, samples=2000, seed=0):
     """H1: simulated residents per new home and annual LSOA change from the priors."""
-    model, arrays = build_model(H, homes, origin, pph_prior)
+    model, arrays = build_model(H, homes, origin, pph_prior, prior_only=True)
     with model:
         pri = pm.sample_prior_predictive(samples, random_seed=seed)
     beta = pri.prior["beta"].values.ravel()
