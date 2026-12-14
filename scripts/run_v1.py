@@ -19,12 +19,26 @@ from src import nowcast_backtest as nb  # noqa: E402
 from src import new_homes as nh  # noqa: E402
 from src import v1_model as v1  # noqa: E402
 
-OUT = "outputs/v1"
 ORIGINS = range(2016, 2025)
 HORIZONS = (1, 3)
+DISTRICTS = {
+    "test_valley": dict(
+        code="E07000093", name="Test Valley", out="outputs/v1",
+        data="data/raw/test_valley_lsoa.csv",
+        voa="data/raw/voa_ctsop4_1_build_year_testvalley_2026-03-31.csv",
+        epc="data/samples/epc_newbuild_lsoa_month_testvalley.csv",
+        wrz="data/samples/lsoa_wrz_area_share_testvalley.csv",
+        modes=("voa_level", "raw_epc", "voa_only"), thresholds="spec"),
+    "brighton_hove": dict(
+        code="E06000043", name="Brighton and Hove", out="outputs/v1_brighton_hove",
+        data="data/raw/brighton_hove_lsoa.csv",
+        voa="data/raw/voa_ctsop4_1_build_year_brightonhove_2026-03-31.csv",
+        epc=None, wrz=None,
+        modes=("voa_only",), thresholds="restated"),
+}
+MODE_NAME = {"voa_level": "v1", "raw_epc": "v1_raw_epc", "voa_only": "v1_voa_only"}
 # Nowcast to the current month unless told otherwise (POPNOW_NOWCAST_END=YYYY-MM)
 NOWCAST_END = os.environ.get("POPNOW_NOWCAST_END") or str(pd.Period.now("M"))
-WRZ = "data/samples/lsoa_wrz_area_share_testvalley.csv"
 
 # Specification section 6.3 (must lines). (metric, group, horizon, low, high)
 THRESHOLDS = [
@@ -56,9 +70,31 @@ def score(df, method, info):
     return rows
 
 
-def check_thresholds(scores):
+def restate_thresholds(scores):
+    """Specification 6.6: restate T1-T11 against this district's own baselines, using
+    the rules behind section 6.3 (beat the best v0 method by the same margins)."""
+    def b(method, group, metric, h=1):
+        return float(scores.query("method == @method and group == @group and horizon == @h")[metric].iloc[0])
+    ref = {}
+    ref["T1"] = b("own_trend", "all", "mape")
+    best_hg = min(b(m, "high_growth", "mape") for m in ("frozen", "own_trend", "bayes"))
+    ref["T2"] = round(best_hg * 3.50 / 3.96, 2)
+    best_est = min(b(m, "established", "mape") for m in ("frozen", "own_trend", "bayes"))
+    ref["T3"] = round(best_est * 1.40 / 1.33, 2)
+    ref["T4"] = round(min(b(m, "all", "p90_ape") for m in ("own_trend", "bayes")), 2)
+    ref["T11"] = round(b("frozen", "all", "mape", 3), 2)
     out = []
-    for tid, metric, group, h, lo, hi, strict in THRESHOLDS:
+    for t in THRESHOLDS:
+        t = list(t)
+        if t[0] in ref:
+            t[5] = round(ref[t[0]], 2)
+        out.append(tuple(t))
+    return out
+
+
+def check_thresholds(scores, thresholds=THRESHOLDS):
+    out = []
+    for tid, metric, group, h, lo, hi, strict in thresholds:
         v = scores.query("method == 'v1' and group == @group and horizon == @h")[metric].iloc[0]
         ok = True
         if lo is not None:
@@ -71,23 +107,27 @@ def check_thresholds(scores):
     return pd.DataFrame(out)
 
 
-def main(quick=False):
+def main(quick=False, district="test_valley"):
+    cfg = DISTRICTS[district]
+    OUT = cfg["out"]
     os.makedirs(OUT, exist_ok=True)
     draws, tune = (300, 500) if quick else (1000, 1500)
     origins = [2020, 2022] if quick else ORIGINS
-    H, mye, info = v1.load_truth()
-    raw = pd.read_csv("data/raw/test_valley_lsoa.csv")
+    H, mye, info = v1.load_truth(cfg["data"])
+    raw = pd.read_csv(cfg["data"])
+    nh_args = dict(epc_path=cfg["epc"], voa_path=cfg["voa"], district=cfg["code"])
+    primary = cfg["modes"][0]
     pph = float(raw.res_Livesinahou.sum() / raw.hhT.sum())  # Census 2021 residents per household
     rng = np.random.default_rng(0)
 
     rows, health = [], []
     for T in origins:
-        for mode in ("voa_level", "raw_epc"):
-            homes = nh.build(H.index, v1.decision_date(T + 1), mode=mode)
+        for mode in cfg["modes"]:
+            homes = nh.build(H.index, v1.decision_date(T + 1), mode=mode, **nh_args)
             _, idata, _ = v1.fit(H, homes, T, pph, draws=draws, tune=tune, seed=T)
             post = v1.posterior_draws(idata)
-            name = "v1" if mode == "voa_level" else "v1_raw_epc"
-            if mode == "voa_level":
+            name = "v1" if mode == primary else MODE_NAME[mode]
+            if mode == primary:
                 diag = v1.diagnostics(idata)
                 diag.update(origin=T, ppc_share_inside90=v1.posterior_predictive_share(H, homes, T, post, rng),
                             beta_mean=float(post["beta"].mean()), gamma_mean=float(post["gamma"].mean()),
@@ -97,7 +137,7 @@ def main(quick=False):
             for h in HORIZONS:
                 if T + h > H.columns.max():
                     continue
-                hm = homes if h == 1 else nh.build(H.index, v1.decision_date(T + h), mode=mode)
+                hm = homes if h == 1 else nh.build(H.index, v1.decision_date(T + h), mode=mode, **nh_args)
                 sims = v1.simulate_years(H[T].values, hm, T, T + h, post, rng)
                 lo, med, hi = np.percentile(sims, [5, 50, 95], axis=1)
                 for i, code in enumerate(H.index):
@@ -108,8 +148,9 @@ def main(quick=False):
     det = pd.DataFrame(rows)
     wide = det.pivot_table(index=["code", "origin", "horizon"], columns="method",
                            values=["pred", "lo90", "hi90", "actual"])
+    names = ["v1"] + [MODE_NAME[m] for m in cfg["modes"][1:]]
     v1w = pd.DataFrame({"actual": wide[("actual", "v1")]})
-    for m in ["v1", "v1_raw_epc"]:
+    for m in names:
         v1w[m] = wide[("pred", m)]
         v1w[f"{m}_lo90"] = wide[("lo90", m)]
         v1w[f"{m}_hi90"] = wide[("hi90", m)]
@@ -122,15 +163,22 @@ def main(quick=False):
                            "bayes_lo90", "bayes_hi90"]], on=["code", "origin", "horizon"])
     allm.to_csv(f"{OUT}/backtest_detail.csv", index=False)
 
-    scores = pd.DataFrame(sum([score(allm, m, info) for m in
-                               ["v1", "v1_raw_epc", "frozen", "district", "own_trend", "bayes"]], []))
+    methods = names + ["frozen", "district", "own_trend", "bayes"]
+    scores = pd.DataFrame(sum([score(allm, m, info) for m in methods], []))
+    # sensitivity: leave out LSOAs where communal residents were over 10% in 2021
+    light = info[info.communal_share <= 0.10]
+    sub = allm[allm.code.isin(light.index)]
+    extra = pd.DataFrame(sum([score(sub, m, light) for m in methods], []))
+    extra = extra[extra.group == "all"].assign(group="all_excl_communal_over_10pct")
+    scores = pd.concat([scores, extra], ignore_index=True)
     scores.round(3).to_csv(f"{OUT}/backtest_scores.csv", index=False)
-    thr = check_thresholds(scores)
+    thresholds = THRESHOLDS if cfg["thresholds"] == "spec" else restate_thresholds(scores)
+    thr = check_thresholds(scores, thresholds)
     thr.to_csv(f"{OUT}/thresholds.csv", index=False)
     pd.DataFrame(health).round(4).to_csv(f"{OUT}/model_health.csv", index=False)
 
     # Prior predictive check (H1) on the latest origin's design
-    homes_last = nh.build(H.index, v1.decision_date(max(origins) + 1))
+    homes_last = nh.build(H.index, v1.decision_date(max(origins) + 1), mode=primary, **nh_args)
     h1, beta_pri, change_pri = v1.prior_predictive(H, homes_last, max(origins), pph)
 
     # Error by origin year, to show where it comes from
@@ -142,7 +190,7 @@ def main(quick=False):
 
     # Monthly nowcast from the latest anchor
     anchor = int(H.columns.max())
-    homes_now = nh.build(H.index, NOWCAST_END, fill_to=NOWCAST_END)
+    homes_now = nh.build(H.index, NOWCAST_END, fill_to=NOWCAST_END, mode=primary, **nh_args)
     _, idata, _ = v1.fit(H, homes_now, anchor, pph, draws=draws, tune=tune, seed=anchor)
     post = v1.posterior_draws(idata)
     diag_now = v1.diagnostics(idata)
@@ -164,8 +212,14 @@ def main(quick=False):
     lsoa.to_csv(f"{OUT}/lsoa_nowcast_{NOWCAST_END}.csv", index=False)
 
     # Proxy water resource zones: each LSOA goes whole to the zone covering most of its area
-    wrz = pd.read_csv(WRZ).sort_values("area_share_approx").drop_duplicates("lsoa21cd", keep="last")
-    zone_of = wrz.set_index("lsoa21cd").reindex(H.index)
+    if cfg["wrz"] is None:
+        zone_of = pd.DataFrame({"rzcode": "none", "wrz_name": "no crosswalk yet"}, index=H.index)
+    else:
+        zone_of = None
+    wrz = pd.read_csv(cfg["wrz"]) if cfg["wrz"] else None
+    if wrz is not None:
+        wrz = wrz.sort_values("area_share_approx").drop_duplicates("lsoa21cd", keep="last")
+        zone_of = wrz.set_index("lsoa21cd").reindex(H.index)
     zone_rows = []
     for z, idx in zone_of.groupby("rzcode").groups.items():
         pos = H.index.get_indexer(idx)
@@ -177,7 +231,8 @@ def main(quick=False):
     pd.DataFrame(zone_rows).to_csv(f"{OUT}/proxy_zone_nowcast_{NOWCAST_END}.csv", index=False)
 
     summary = dict(
-        run="quick" if quick else "full", origins=list(origins), draws=draws,
+        district=cfg["name"], run="quick" if quick else "full", origins=list(origins), draws=draws,
+        new_homes_mode=primary,
         thresholds=thr.to_dict(orient="records"),
         all_must_pass=bool((thr.result == "PASS").all()),
         prior_predictive=h1, nowcast_fit_health=diag_now,
@@ -198,4 +253,5 @@ def main(quick=False):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--district", default="test_valley", choices=sorted(DISTRICTS))
     main(**vars(ap.parse_args()))

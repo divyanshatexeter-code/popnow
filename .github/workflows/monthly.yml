@@ -13,7 +13,7 @@ on:
 jobs:
   nowcast:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,10 +22,14 @@ jobs:
           cache: pip
       - run: pip install -r requirements-lock.txt
       - run: python -m pytest -q
-      - name: Full v1 run (back-test + monthly nowcast)
+      - name: Full v1 run, Test Valley (back-test + monthly nowcast)
         run: python scripts/run_v1.py
+      - name: Full v1 run, Brighton and Hove
+        run: python scripts/run_v1.py --district brighton_hove
       - uses: actions/upload-artifact@v4
         with:
           name: popnow-v1-outputs-${{ github.run_number }}
-          path: outputs/v1/
+          path: |
+            outputs/v1/
+            outputs/v1_brighton_hove/
           retention-days: 400

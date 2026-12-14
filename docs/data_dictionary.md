@@ -134,11 +134,22 @@ per 2021 LSOA (81). Pulled in Chrome on 14 Dec 2026; only Test Valley rows kept.
 | `bp_2009` … `bp_2026` | Properties by build year, all council tax bands. Rounded to the nearest 10 by VOA; `c` means 1–4 (suppressed). `bp_2026` covers January–March only. |
 | `all_properties` | All properties at 31 March 2026 (matches `data/samples/voa_ctsop1_1_testvalley_2026-03-31.csv`) |
 
+### `data/raw/brighton_hove_lsoa.csv` (second district)
+Brighton and Hove (E06000043), 165 LSOAs, pulled from the Nomis API on 14 Dec 2026
+(Nomis area 1778384937, LSOAs TYPE151). Column totals were checked against the API.
+Same meaning as the Test Valley extract for the columns it shares: `hhT` (TS017),
+`res_TotalAllusu`, `res_Livesinahou`, `res_Livesinacom` (TS001), `mye2011` …
+`mye2025` (NM_2014_1). The TS044 accommodation-type columns are not included yet.
+
+### `data/raw/voa_ctsop4_1_build_year_brightonhove_2026-03-31.csv`
+Same layout as the Test Valley VOA file; district row `E06000043`, 165 LSOA rows.
+Column totals were checked against the published file.
+
 ### `data/raw/mhclg_nb1_testvalley_quarterly.csv`
 MHCLG live table NB1 (EPCs for new domestic properties, by local authority and
 quarter), Q4 2008 to Q3 2026. Kept for comparison only; v1 does not use it.
 
-## 2b. v1 outputs in `outputs/v1/`
+## 2b. v1 outputs in `outputs/v1/` (Test Valley) and `outputs/v1_brighton_hove/`
 
 | File | Contents |
 |---|---|

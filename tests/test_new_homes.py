@@ -68,3 +68,19 @@ def test_window_sum_interpolates(truth):
     b = homes.window_sum("2019-06", "2020-06", 1)
     half = homes.window_sum("2019-06", "2020-06", 0.5)
     assert np.allclose(half, (a + b) / 2)
+
+
+def test_voa_only_mode_spreads_build_years_evenly():
+    """Fallback for districts without an EPC extract (Brighton and Hove for now)."""
+    H, _, _ = v1.load_truth("data/raw/brighton_hove_lsoa.csv")
+    assert len(H) == 165
+    homes = nh.build(H.index, "2026-12", mode="voa_only", fill_to="2026-12", district="E06000043",
+                     voa_path="data/raw/voa_ctsop4_1_build_year_brightonhove_2026-03-31.csv")
+    lsoa, _, _ = nh.load_voa("data/raw/voa_ctsop4_1_build_year_brightonhove_2026-03-31.csv", "E06000043")
+    M = pd.DataFrame(homes.values, index=H.index, columns=homes.months)
+    got = M.loc[:, [m for m in homes.months if m.year == 2024]].sum(axis=1)
+    assert np.allclose(got.values, lsoa[2024].reindex(H.index).values)
+    assert homes.voa_last_year == 2025
+    # 2026 is not yet published as a full year: filled with the 2024-2025 average
+    jan26 = M[pd.Period("2026-01", "M")]
+    assert np.allclose(jan26.values, lsoa[[2024, 2025]].mean(axis=1).reindex(H.index).values / 12)

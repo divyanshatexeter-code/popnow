@@ -7,7 +7,7 @@ Status: 14 December 2026.
 | Workflow | When | What it does |
 |---|---|---|
 | `.github/workflows/ci.yml` | Every pull request and every push to `main` | Installs the pinned environment, runs the unit tests (`tests/`), then a quick end-to-end run of v1 (2 origins, fewer draws). |
-| `.github/workflows/monthly.yml` | 06:00 UTC on the 3rd of each month, or by hand (Actions tab, "Run workflow") | Runs the tests, then the full v1 back-test and a nowcast to the current month, and saves `outputs/v1/` as a downloadable artifact for 400 days. It does not change the repository. |
+| `.github/workflows/monthly.yml` | 06:00 UTC on the 3rd of each month, or by hand (Actions tab, "Run workflow") | Runs the tests, then the full v1 back-test and a nowcast to the current month for Test Valley and for Brighton and Hove, and saves `outputs/v1/` as a downloadable artifact for 400 days. It does not change the repository. |
 
 The environment is pinned twice: `requirements.txt` lists the direct dependencies,
 `requirements-lock.txt` every package (from `pip freeze`, Python 3.13).

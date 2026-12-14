@@ -24,9 +24,11 @@ v1 adds the missing evidence: **when new homes are finished** (energy performanc
 | Best v0 method (own trend) | 2.06% | 1.45% | 4.03% |
 | **v1 with new homes** | **1.69%** | **1.29%** | **2.99%** |
 
-- v1 passes all 11 pass/fail thresholds set in advance in [docs/specification.md](docs/specification.md). Its 90% ranges contain the truth 93% of the time and are much narrower than v0's (median width 7.0% against 9.5%).
+- v1 passes all 11 pass/fail thresholds set in advance in [docs/specification.md](docs/specification.md). Its 90% ranges contain the truth 93% of the time and are much narrower than v0's (median width 6.9% against 9.5%).
 - What it does not do well: three years ahead it still undercounts the high-growth areas by about 5%. It does not beat the simple trend in every year (it loses in 3 of 9 years in high-growth areas, worst around the 2021 Census). Two technical model checks narrowly fail, so **v1 is not yet the default model**.
 - The new-build certificate data released since 2022 holds 20–40% fewer homes than the council tax records. v1 takes the count from council tax records and only the timing from certificates.
+
+**Second district, Brighton and Hove (a city of flats and students):** here a frozen figure is as good as any method (1.91% error against v1's 1.92%), because little is built. v1 fails 3 of the 11 thresholds and its sampler does not settle without monthly new-build records. That is a useful negative result: the new-homes layer earns its place where homes are built, not everywhere. Details in [docs/v1_results.md](docs/v1_results.md#7-second-district-brighton-and-hove-run-14-dec-2026).
 
 ![Back-test error by method](outputs/v1/fig_v1_backtest.png)
 
@@ -70,7 +72,8 @@ The honest reading: in established areas every method is within about 1.5%. **Mo
 pip install -r requirements-lock.txt   # pinned versions, Python 3.13
 python -m pytest -q                    # data checks, no look-ahead, totals add up
 python run_all.py                      # v0, about 10 minutes on a laptop
-python scripts/run_v1.py               # v1 back-test and monthly estimate, about 15 minutes
+python scripts/run_v1.py               # v1 back-test and monthly estimate, Test Valley, about 15 minutes
+python scripts/run_v1.py --district brighton_hove   # second district, about 30 minutes
 python scripts/v1_figures.py
 ```
 Outputs are written to `outputs/` (v0) and `outputs/v1/`. GitHub Actions runs the tests on every pull request and the full v1 model once a month (see [docs/automation.md](docs/automation.md)).

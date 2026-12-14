@@ -1,4 +1,5 @@
 {
+  "district": "Test Valley",
   "run": "full",
   "origins": [
     2016,
@@ -12,6 +13,7 @@
     2024
   ],
   "draws": 1000,
+  "new_homes_mode": "voa_level",
   "thresholds": [
     {
       "id": "T1",
@@ -46,7 +48,7 @@
       "group": "all",
       "horizon": 1,
       "must": "<= 4.5",
-      "v1": 3.43,
+      "v1": 3.45,
       "result": "PASS"
     },
     {
@@ -55,7 +57,7 @@
       "group": "high_growth",
       "horizon": 1,
       "must": "-2.0 to 2.0",
-      "v1": -1.7,
+      "v1": -1.71,
       "result": "PASS"
     },
     {
@@ -73,7 +75,7 @@
       "group": "all",
       "horizon": 1,
       "must": "85.0 to 97.0",
-      "v1": 93.0,
+      "v1": 92.73,
       "result": "PASS"
     },
     {
@@ -82,7 +84,7 @@
       "group": "high_growth",
       "horizon": 1,
       "must": ">= 80.0",
-      "v1": 90.64,
+      "v1": 90.06,
       "result": "PASS"
     },
     {
@@ -91,7 +93,7 @@
       "group": "all",
       "horizon": 1,
       "must": "<= 7.0",
-      "v1": 6.95,
+      "v1": 6.94,
       "result": "PASS"
     },
     {
@@ -100,7 +102,7 @@
       "group": "high_growth",
       "horizon": 1,
       "must": "<= 20.0",
-      "v1": 13.16,
+      "v1": 13.34,
       "result": "PASS"
     },
     {
@@ -109,7 +111,7 @@
       "group": "all",
       "horizon": 3,
       "must": "<= 5.29",
-      "v1": 3.31,
+      "v1": 3.32,
       "result": "PASS"
     }
   ],
@@ -134,12 +136,12 @@
   },
   "nowcast": {
     "month": "2026-12",
-    "household_central": 134710.42733875912,
-    "household_median": 134706.89634713007,
-    "household_lo90": 133557.68079401337,
-    "household_hi90": 135876.72976899886,
+    "household_central": 134706.19544634456,
+    "household_median": 134696.36060103978,
+    "household_lo90": 133560.24411061648,
+    "household_hi90": 135867.3898003059,
     "communal_held_at_census": 1632.0,
-    "total_central": 136342.42733875912,
+    "total_central": 136338.19544634456,
     "voa_last_year": 2025,
     "epc_last_month": "2026-11",
     "scale_recent": 1.2053571428571428

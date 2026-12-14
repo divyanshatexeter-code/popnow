@@ -18,6 +18,10 @@ by the district VOA/EPC ratio of the last two published years.
 
 Sensitivity series ("raw_epc"): EPC counts as they are, no scaling.
 
+Fallback series ("voa_only", for districts without an EPC extract yet): VOA counts
+spread evenly over the months of their build year; years VOA has not published
+are filled with the average of the two latest published years.
+
 Everything here is built "as at" a decision date, so a back-test never reads a
 VOA year or an EPC lodgement that was not available on that date.
 """
@@ -76,12 +80,12 @@ def load_epc(codes, path=EPC_PATH):
     return E.reindex(index=codes, columns=months, fill_value=0).fillna(0).astype(float)
 
 
-def load_voa(path=VOA_PATH):
+def load_voa(path=VOA_PATH, district=DISTRICT):
     v = pd.read_csv(path, na_values="c").set_index("ecode")
     years = [int(c[3:]) for c in v.columns if c.startswith("bp_")]
     out = v[[f"bp_{y}" for y in years]].set_axis(years, axis=1)
-    lsoa = out.drop(DISTRICT).fillna(SUPPRESSED_VALUE)
-    return lsoa, out.loc[DISTRICT], v.drop(DISTRICT).all_properties
+    lsoa = out.drop(district).fillna(SUPPRESSED_VALUE)
+    return lsoa, out.loc[district], v.drop(district).all_properties
 
 
 def voa_last_complete_year(decision_date):
@@ -92,7 +96,7 @@ def voa_last_complete_year(decision_date):
 
 
 def build(codes, decision_date, mode="voa_level", epc_path=EPC_PATH, voa_path=VOA_PATH,
-          fill_to=None):
+          fill_to=None, district=DISTRICT):
     """New homes per LSOA per month as known at `decision_date`.
 
     fill_to: extend the series to this month. Months after the last EPC month are
@@ -100,10 +104,12 @@ def build(codes, decision_date, mode="voa_level", epc_path=EPC_PATH, voa_path=VO
     by the caller).
     """
     dd = pd.Period(decision_date, "M")
+    if mode == "voa_only":
+        return _build_voa_only(codes, dd, voa_path, district, fill_to)
     E = load_epc(codes, epc_path)
     E = E.loc[:, :dd]  # no lodgement after the decision date
     epc_last = E.columns.max()
-    voa_lsoa, voa_dist, _ = load_voa(voa_path)
+    voa_lsoa, voa_dist, _ = load_voa(voa_path, district)
     last_voa = voa_last_complete_year(dd)
     years_known = [y for y in voa_lsoa.columns if y <= last_voa and y < 2026]
 
@@ -133,3 +139,25 @@ def build(codes, decision_date, mode="voa_level", epc_path=EPC_PATH, voa_path=VO
         M = pd.concat([M, pd.DataFrame({m: avg for m in extra})], axis=1)
     return NewHomes(codes=pd.Index(codes), months=pd.PeriodIndex(M.columns), values=M.values,
                     epc_last_month=epc_last, voa_last_year=last_voa, scale_recent=scale)
+
+
+def _build_voa_only(codes, dd, voa_path, district, fill_to):
+    voa_lsoa, _, _ = load_voa(voa_path, district)
+    last_voa = voa_last_complete_year(dd)
+    end = max(dd, pd.Period(fill_to, "M")) if fill_to is not None else dd
+    months = pd.period_range(FIRST_MONTH, end, freq="M")
+    known = [y for y in voa_lsoa.columns if y <= last_voa and y < 2026]
+    V = voa_lsoa.reindex(codes).fillna(0)
+    recent = V[[y for y in known if y >= last_voa - 1]].mean(axis=1)
+    first = min(voa_lsoa.columns)
+    cols = {}
+    for m in months:
+        if m.year in known:
+            cols[m] = V[m.year] / 12
+        elif m.year < first:
+            cols[m] = V[first] / 12  # before VOA's first single build year
+        else:
+            cols[m] = recent / 12
+    M = pd.DataFrame(cols, index=codes)
+    return NewHomes(codes=pd.Index(codes), months=pd.PeriodIndex(M.columns), values=M.values,
+                    epc_last_month=dd, voa_last_year=last_voa, scale_recent=1.0)

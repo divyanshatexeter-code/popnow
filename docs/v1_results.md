@@ -13,7 +13,7 @@ Labels used here, as in the specification:
 **v1 passes all 11 of the specification's "must" thresholds (section 6.3).** It
 cuts the one-year error in the 19 high-growth areas from 4.0% (best v0 method, own
 trend) to 3.0%, while established areas stay at 1.3%. Its 90% ranges are honest
-(93% coverage) and much narrower than v0's (median width 7.0% against 9.5%; 13.2%
+(93% coverage) and much narrower than v0's (median width 6.9% against 9.5%; 13.3%
 against 39% in high-growth areas). [Run]
 
 **Two model health checks (section 6.4) narrowly fail**, so v1 is not yet the
@@ -88,13 +88,13 @@ The v0 methods were re-run on exactly the same truth.
 | T1 | Error, all LSOAs | < 2.03% | 1.69% | PASS | yes (≤ 1.80%) |
 | T2 | Error, high-growth | ≤ 3.50% | 2.99% | PASS | just (≤ 3.00%) |
 | T3 | Error, established | ≤ 1.40% | 1.29% | PASS | just (≤ 1.30%) |
-| T4 | 90th percentile error, all | ≤ 4.50% | 3.43% | PASS | yes |
+| T4 | 90th percentile error, all | ≤ 4.50% | 3.45% | PASS | yes |
 | T5 | Bias, high-growth | −2.0% to +2.0% | −1.70% | PASS | **no** (target ±1.0%) |
 | T6 | Bias, all | −0.5% to +0.5% | −0.20% | PASS | — |
-| T7 | 90% coverage, all | 85% to 97% | 93.0% | PASS | yes |
-| T8 | 90% coverage, high-growth | ≥ 80% | 90.6% | PASS | yes |
-| T9 | Median 90% width, all | ≤ 7.0% | 6.95% | PASS (only just) | **no** (target ≤ 5.0%) |
-| T10 | Median 90% width, high-growth | ≤ 20% | 13.2% | PASS | **no** (target ≤ 12%) |
+| T7 | 90% coverage, all | 85% to 97% | 92.7% | PASS | yes |
+| T8 | 90% coverage, high-growth | ≥ 80% | 90.1% | PASS | yes |
+| T9 | Median 90% width, all | ≤ 7.0% | 6.94% | PASS (only just) | **no** (target ≤ 5.0%) |
+| T10 | Median 90% width, high-growth | ≤ 20% | 13.3% | PASS | **no** (target ≤ 12%) |
 | T11 | Error, all, 3 years ahead | ≤ 5.29% | 3.31% | PASS | yes |
 | T12, T13 | Occupancy layer | unchanged from v0 | 5.69%, 86.4% | not re-tested | — |
 
@@ -108,6 +108,7 @@ Comparison on the same truth (mean absolute % error, 1 year ahead) [Run]:
 | v0 Bayes | 2.30 | 1.34 | 5.44 | −5.1% |
 | **v1** | **1.69** | **1.29** | **2.99** | **−1.7%** |
 | v1 with raw EPC counts (sensitivity) | 1.69 | 1.29 | 2.98 | −1.7% |
+| v1 with VOA counts only, no EPC timing (sensitivity) | 1.79 | 1.34 | 3.28 | −1.4% |
 
 ![Back-test error by method](../outputs/v1/fig_v1_backtest.png)
 
@@ -119,7 +120,7 @@ specification's figures (own trend 2.06% against 2.03%, high-growth 4.03% agains
 
 0. **Runs are not bit-for-bit identical.** Sampling runs on 4 parallel chains; two
    full runs on 14 Dec 2026 differed by up to 0.5 percentage points in coverage and
-   width, and by 0.01 in error. T9 (width 6.94% and 6.95% against a 7.0% limit) is
+   width, and by 0.01 in error. T9 (width 6.94% or 6.95% against a 7.0% limit) is
    close enough that a future run could fail it. [Run]
 
 1. **Three years ahead in high-growth areas it still undercounts badly:** error
@@ -130,8 +131,10 @@ specification's figures (own trend 2.06% against 2.03%, high-growth 4.03% agains
    The 2020→2021 step is the worst (4.9% against 2.4%). [Run] **[I infer]** this is
    the Census 2021 rebasing: the 2021 estimates jump by 2,300 people across the
    district, far more than new building explains.
-3. **The VOA level made no difference in the back-test.** The raw-EPC variant scores
-   the same. In Test Valley most building happened before the EPC gap opened in 2022,
+3. **EPC timing matters; the VOA level correction did not, in the back-test.**
+   Dropping EPC and spreading VOA counts evenly over each year raises the error
+   (1.79% all, 3.28% high-growth). Using raw EPC counts instead of VOA levels
+   changes nothing. In Test Valley most building happened before the EPC gap opened in 2022,
    so the back-test cannot show the value of the correction. It does change the
    recent level: the December 2026 nowcast uses about 21% more new homes than the
    raw EPC export. [Run]
@@ -181,3 +184,68 @@ model draws, so LSOAs add up exactly to zones and the district.
    back-test. ONS uses NHS registration data in its estimates, so the back-test
    with GP data is not fully independent (specification H8).
 3. Run the second district.
+
+## 7. Second district: Brighton and Hove (run 14 Dec 2026)
+
+Chosen by DV on 14 Dec 2026 for contrast: a city of flats and students where
+little new housing is built. Output: `outputs/v1_brighton_hove/`. Run with
+`python scripts/run_v1.py --district brighton_hove`.
+
+**Set-up differences [Run]:**
+- 165 LSOAs. 15 are "high-growth" under the spec's definition. 8,500 communal
+  residents at Census 2021 (Test Valley: 1,632); 8 LSOAs have more than 10% of their
+  residents in communal establishments, mostly student halls.
+- **No EPC extract yet** (it needs a GOV.UK One Login download). New homes come from
+  VOA build-year counts alone, spread evenly across each year ("VOA-only" mode).
+- Thresholds restated for this district (specification 6.6) by a fixed rule written
+  into `scripts/run_v1.py` before the full run: T1 beat own trend; T2 and T3 beat the
+  best v0 method by the same margin as in Test Valley; T4 the best v0 90th
+  percentile error; T11 the frozen figure at 3 years. T5–T10 unchanged.
+
+**Results, 1 year ahead [Run]:**
+
+| Method | All 165 | Established (150) | High-growth (15) | Bias, all |
+|---|---|---|---|---|
+| Frozen figure | **1.91%** | **1.69%** | 4.09% | −0.1% |
+| District growth | 1.95% | 1.74% | 4.05% | +0.1% |
+| Own trend | 2.15% | 1.92% | 4.45% | +0.2% |
+| v0 Bayes | 1.96% | 1.74% | 4.08% | −0.1% |
+| **v1 (VOA-only new homes)** | 1.92% | 1.74% | **3.81%** | +0.4% |
+
+| # | Check | Must (restated) | v1 | Result |
+|---|---|---|---|---|
+| T1 | Error, all | < 2.15% | 1.92% | PASS |
+| T2 | Error, high-growth | ≤ 3.60% | 3.81% | **FAIL** |
+| T3 | Error, established | ≤ 1.78% | 1.74% | PASS |
+| T4 | 90th percentile error | ≤ 3.74% | 3.70% | PASS |
+| T5, T6 | Bias | ±2.0%, ±0.5% | +0.3%, +0.4% | PASS |
+| T7, T8 | 90% coverage | 85–97%, ≥ 80% | 93.6%, 89.6% | PASS |
+| T9 | Median 90% width, all | ≤ 7.0% | 7.9% | **FAIL** |
+| T10 | Median 90% width, high-growth | ≤ 20% | 8.9% | PASS |
+| T11 | Error, all, 3 years ahead | ≤ 3.44% | 3.47% | **FAIL** |
+
+Health checks: **H2 and H3 fail** (R-hat up to 1.24 and bulk ESS down to 13 for the
+2020 origin) and **H5 fails** in 4 of 9 origins. H1 passes. No divergences.
+
+**What this says [I infer]:**
+1. **In Brighton and Hove, a frozen figure is as good as anything.** Little is
+   built, and v1 adds nothing on average (1.92% against 1.91%). The restated T1 rule
+   ("beat own trend") is too weak here, because own trend is the worst baseline in
+   this city. A fairer rule would be "beat the best v0 method", which v1 fails.
+2. **v1 helps a little where homes are built** (high-growth error 3.81% against
+   4.05–4.45%), but not enough for T2.
+3. **Without EPC timing, the delay cannot be estimated.** The sampler wanders
+   (delay estimates 5–10 months across origins against 3 in Test Valley), which is
+   what fails H2 and H3. An EPC extract for Brighton and Hove is the fix to try
+   first.
+4. **Student halls distort the truth series.** One LSOA's ONS estimate moves between
+   4,092 and 5,342 people in successive years. Holding communal residents at the
+   Census count pushes those swings into the household figure. Leaving out the 8
+   student-heavy LSOAs lowers every method's error (v1 1.69%, frozen 1.66%) but does
+   not change the ranking.
+5. The years with the largest errors are 2020→2021 and 2024→2025 in high-growth
+   areas, for every method.
+
+**December 2026 (provisional) [Run]:** about 277,900 household residents (90% range
+276,600 to 279,300), plus 8,500 communal residents held at Census 2021, about 286,400
+in all. ONS's mid-2025 estimate for all usual residents was 284,170.

@@ -40,6 +40,7 @@ def load_truth(path="data/raw/test_valley_lsoa.csv"):
     growth = mye[2021] / mye[2011] - 1
     group = np.where(growth > 0.10, "high_growth", "established")
     info = pd.DataFrame({"communal": communal, "group": group,
+                         "communal_share": communal / d.res_TotalAllusu,
                          "pph_census": d.res_Livesinahou / d.hhT}, index=d.index)
     return H, mye, info
 
