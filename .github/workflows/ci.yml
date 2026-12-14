@@ -20,3 +20,5 @@ jobs:
         run: python -m pytest -q
       - name: Quick end-to-end run (2 origins, fewer draws)
         run: python scripts/run_v1.py --quick
+      - name: GP layer on the quick run
+        run: python scripts/run_gp_layer.py

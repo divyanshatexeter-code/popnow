@@ -145,6 +145,21 @@ Same meaning as the Test Valley extract for the columns it shares: `hhT` (TS017)
 Same layout as the Test Valley VOA file; district row `E06000043`, 165 LSOA rows.
 Column totals were checked against the published file.
 
+### `data/samples/epc_newbuild_lsoa_month_brightonhove.csv`
+Same layout as the Test Valley file (`lsoa21cd`, `month`, `new_dwelling_epcs`). Built
+14 Dec 2026 from the EPC bulk export for Brighton and Hove (September 2008 to November
+2026): 170,752 certificates, 9,203 new-dwelling certificates (case-insensitive match),
+8,764 homes after de-duplication by UPRN (or address and postcode where UPRN is blank),
+8,670 mapped to 158 LSOAs by postcode (postcodes.io, ONS Postcode Directory). 94 had
+postcodes that did not match (terminated or mistyped). No address fields are kept.
+
+### `data/raw/gp_lsoa_apr_jul_2016_2026.csv`
+NHS England Digital GP registrations by LSOA, summed over practices, for the April and
+July releases 2016–2026. Columns: `lsoa_code` (as published: 2011 LSOAs to April 2024,
+2021 LSOAs from July 2024), `extract_date`, `gp_registered_all_persons`, `district`.
+Includes the three Test Valley 2011 parent LSOAs that were split in 2021. See
+`docs/gp_layer.md`.
+
 ### `data/raw/mhclg_nb1_testvalley_quarterly.csv`
 MHCLG live table NB1 (EPCs for new domestic properties, by local authority and
 quarter), Q4 2008 to Q3 2026. Kept for comparison only; v1 does not use it.
@@ -162,6 +177,12 @@ quarter), Q4 2008 to Q3 2026. Kept for comparison only; v1 does not use it.
 | `lsoa_nowcast_YYYY-MM.csv` | LSOA central estimate, median, 90% range, communal count, total, rounded figure |
 | `proxy_zone_nowcast_YYYY-MM.csv` | Same for proxy water resource zones (each LSOA whole to the zone with the largest area share) |
 | `summary.json` | Threshold results, health checks, prior predictive check and the latest month |
+| `gp_backtest_detail.csv` | `backtest_detail.csv` plus `gp_ratio`, the blend weight `w_gp`, and the blend `v1_gp` with its interval |
+| `gp_backtest_scores.csv` | Scores for `v1`, `gp_ratio`, `v1_gp` and the v0 methods |
+| `gp_thresholds.csv` | T1–T11 for the blend and for v1, against the same thresholds |
+| `gp_weights.csv` | Blend weight chosen at each origin, by group and horizon |
+| `gp_latest.csv` | GP growth by LSOA from April and July 2025 to April and July 2026 |
+| `gp_summary.json` | Headline errors and threshold counts for the GP layer |
 
 ## 3. Planned: monthly release table (v1)
 

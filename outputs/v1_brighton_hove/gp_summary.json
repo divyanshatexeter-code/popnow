@@ -1,0 +1,21 @@
+{
+  "district": "Brighton and Hove",
+  "mape_all": {
+    "v1_h1": 1.918,
+    "v1_h3": 3.391,
+    "gp_ratio_h1": 1.724,
+    "gp_ratio_h3": 3.047,
+    "v1_gp_h1": 1.669,
+    "v1_gp_h3": 3.022
+  },
+  "thresholds_v1_gp_pass": 10,
+  "thresholds_v1_pass": 8,
+  "thresholds_total": 11,
+  "gp_district_total_2021_lsoas": {
+    "apr2025": 325379.0,
+    "apr2026": 318465.0,
+    "jul2025": 323934.0,
+    "jul2026": 315179.0
+  },
+  "household_mid_anchor": 275670.0
+}
