@@ -1,5 +1,5 @@
 id,metric,group,horizon,must,v1,result
-T1,mape,all,1,< 2.15,1.92,PASS
+T1,mape,all,1,< 1.91,1.93,FAIL
 T2,mape,high_growth,1,<= 3.6,3.81,FAIL
 T3,mape,established,1,<= 1.78,1.74,PASS
 T4,p90_ape,all,1,<= 3.74,3.7,PASS

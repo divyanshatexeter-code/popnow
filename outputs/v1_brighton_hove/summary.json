@@ -20,9 +20,9 @@
       "metric": "mape",
       "group": "all",
       "horizon": 1,
-      "must": "< 2.15",
-      "v1": 1.92,
-      "result": "PASS"
+      "must": "< 1.91",
+      "v1": 1.93,
+      "result": "FAIL"
     },
     {
       "id": "T2",

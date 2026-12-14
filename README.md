@@ -28,7 +28,7 @@ v1 adds the missing evidence: **when new homes are finished** (energy performanc
 - What it does not do well: three years ahead it still undercounts the high-growth areas by about 5%. It does not beat the simple trend in every year (it loses in 3 of 9 years in high-growth areas, worst around the 2021 Census). Two technical model checks narrowly fail, so **v1 is not yet the default model**.
 - The new-build certificate data released since 2022 holds 20–40% fewer homes than the council tax records. v1 takes the count from council tax records and only the timing from certificates.
 
-**Second district, Brighton and Hove (a city of flats and students):** here a frozen figure is as good as any method (1.91% error against v1's 1.92%), because little is built. v1 fails 3 of the 11 thresholds and its sampler does not settle without monthly new-build records. That is a useful negative result: the new-homes layer earns its place where homes are built, not everywhere. Details in [docs/v1_results.md](docs/v1_results.md#7-second-district-brighton-and-hove-run-14-dec-2026).
+**Second district, Brighton and Hove (a city of flats and students):** here a frozen figure is as good as any method (1.91% error against v1's 1.92%), because little is built. v1 fails 4 of the 11 thresholds and its sampler does not settle without monthly new-build records. That is a useful negative result: the new-homes layer earns its place where homes are built, not everywhere. Details in [docs/v1_results.md](docs/v1_results.md#7-second-district-brighton-and-hove-run-14-dec-2026).
 
 ![Back-test error by method](outputs/v1/fig_v1_backtest.png)
 

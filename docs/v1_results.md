@@ -198,7 +198,8 @@ little new housing is built. Output: `outputs/v1_brighton_hove/`. Run with
 - **No EPC extract yet** (it needs a GOV.UK One Login download). New homes come from
   VOA build-year counts alone, spread evenly across each year ("VOA-only" mode).
 - Thresholds restated for this district (specification 6.6) by a fixed rule written
-  into `scripts/run_v1.py` before the full run: T1 beat own trend; T2 and T3 beat the
+  into `scripts/run_v1.py` before the full run: T1 beat the best v0 method (originally
+  "beat own trend", tightened after this run, see below); T2 and T3 beat the
   best v0 method by the same margin as in Test Valley; T4 the best v0 90th
   percentile error; T11 the frozen figure at 3 years. T5–T10 unchanged.
 
@@ -214,7 +215,7 @@ little new housing is built. Output: `outputs/v1_brighton_hove/`. Run with
 
 | # | Check | Must (restated) | v1 | Result |
 |---|---|---|---|---|
-| T1 | Error, all | < 2.15% | 1.92% | PASS |
+| T1 | Error, all | < 1.91% (best v0: frozen) | 1.925% | **FAIL** (passed the original rule, < 2.15%) |
 | T2 | Error, high-growth | ≤ 3.60% | 3.81% | **FAIL** |
 | T3 | Error, established | ≤ 1.78% | 1.74% | PASS |
 | T4 | 90th percentile error | ≤ 3.74% | 3.70% | PASS |
@@ -231,7 +232,9 @@ Health checks: **H2 and H3 fail** (R-hat up to 1.24 and bulk ESS down to 13 for 
 1. **In Brighton and Hove, a frozen figure is as good as anything.** Little is
    built, and v1 adds nothing on average (1.92% against 1.91%). The restated T1 rule
    ("beat own trend") is too weak here, because own trend is the worst baseline in
-   this city. A fairer rule would be "beat the best v0 method", which v1 fails.
+   this city. **The rule was changed on 14 Dec 2026, after seeing these results,
+   to "beat the best v0 method" in each district.** The change only makes the test
+   stricter: v1 now fails T1 here. Test Valley is unaffected.
 2. **v1 helps a little where homes are built** (high-growth error 3.81% against
    4.05–4.45%), but not enough for T2.
 3. **Without EPC timing, the delay cannot be estimated.** The sampler wanders

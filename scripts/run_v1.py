@@ -76,7 +76,9 @@ def restate_thresholds(scores):
     def b(method, group, metric, h=1):
         return float(scores.query("method == @method and group == @group and horizon == @h")[metric].iloc[0])
     ref = {}
-    ref["T1"] = b("own_trend", "all", "mape")
+    # T1: beat the BEST v0 method (changed 14 Dec 2026 after the first Brighton run,
+    # where "beat own trend" was too weak; see specification change log)
+    ref["T1"] = min(b(m, "all", "mape") for m in ("frozen", "district", "own_trend", "bayes"))
     best_hg = min(b(m, "high_growth", "mape") for m in ("frozen", "own_trend", "bayes"))
     ref["T2"] = round(best_hg * 3.50 / 3.96, 2)
     best_est = min(b(m, "established", "mape") for m in ("frozen", "own_trend", "bayes"))
