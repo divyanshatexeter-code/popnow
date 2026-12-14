@@ -182,7 +182,9 @@ quarter), Q4 2008 to Q3 2026. Kept for comparison only; v1 does not use it.
 | `gp_thresholds.csv` | T1–T11 for the blend and for v1, against the same thresholds |
 | `gp_weights.csv` | Blend weight chosen at each origin, by group and horizon |
 | `gp_latest.csv` | GP growth by LSOA from April and July 2025 to April and July 2026 |
-| `gp_summary.json` | Headline errors and threshold counts for the GP layer |
+| `gp_summary.json` | Headline errors and threshold counts for the GP layer ; since v1.1 also `nowcast`: list-cleaning size `k`, blend weights, v1 and GP-adjusted December totals |
+| `lsoa_june2026_and_end.csv` | v1 central household residents per LSOA at June 2026 (`household_central`) and at the last nowcast month (`household_end_central`). Input to the GP-adjusted nowcast |
+| `gp_nowcast_lsoa.csv` | Candidate GP-adjusted nowcast per LSOA: `group`, v1 at June and December, GP ratio and December blend with and without the 2026 list-cleaning correction, and the blend weight `w_gp` |
 
 ## 3. Planned: monthly release table (v1)
 
