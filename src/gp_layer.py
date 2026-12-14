@@ -103,3 +103,53 @@ def combine(detail: pd.DataFrame, base="v1", signal="gp_ratio",
         if f"{base}_{side}" in out:
             out[f"{base}_gp_{side}"] = out[f"{base}_{side}"] + (out[f"{base}_gp"] - out[base])
     return out
+
+
+# --- 2026 list cleaning: a step break -------------------------------------------------
+# NHS England reported list-inflation work in 2026 that removed patients who had left.
+# Model: in the break year each LSOA's GP count lost an extra share of its over-count
+# (GP minus ONS residents in the year before), on top of normal change:
+#     GP_observed(t >= break) = GP_true(t) x (1 - k x excess_i)
+# k is estimated from the cross-section: the slope of "GP change minus its own recent
+# trend" on the over-count share, in the break year, minus the same slope in ordinary
+# years (so the normal relation between over-count and change is not counted as cleaning).
+
+BREAK_YEAR = 2026
+
+
+def _by_code(g, codes, y):
+    return pd.Series({c: (g.at[c, y] if (c in g.index and y in g.columns) else np.nan) for c in codes})
+
+
+def _slope(excess, dev):
+    ok = excess.notna() & dev.notna() & np.isfinite(dev)
+    return float(np.polyfit(excess[ok], dev[ok], 1)[0])
+
+
+def list_cleaning_step(gp_jul: pd.DataFrame, mye: pd.DataFrame, codes, break_year=BREAK_YEAR,
+                       trend_years=3, placebo_years=(2023, 2024, 2025)):
+    """Return (k, excess) where excess_i = (GP_i - ONS_i)/GP_i in July of break_year - 1."""
+    def dev(y):
+        ch = _by_code(gp_jul, codes, y) / _by_code(gp_jul, codes, y - 1) - 1
+        hist = pd.concat([_by_code(gp_jul, codes, z) / _by_code(gp_jul, codes, z - 1) - 1
+                          for z in range(y - trend_years, y)], axis=1).mean(axis=1)
+        return ch - hist
+
+    def excess(y):
+        g = _by_code(gp_jul, codes, y)
+        return (g - mye[y].reindex(codes)) / g
+
+    b_break = _slope(excess(break_year - 1), dev(break_year))
+    b_placebo = float(np.mean([_slope(excess(y - 1), dev(y)) for y in placebo_years]))
+    k = max(0.0, -(b_break - b_placebo))  # cleaning can only remove patients
+    return k, excess(break_year - 1).clip(lower=0).fillna(0)
+
+
+def correct_for_cleaning(gp: pd.DataFrame, k: float, excess: pd.Series, break_year=BREAK_YEAR):
+    """Undo the modelled step for releases from break_year on (2021 LSOA codes only)."""
+    g = gp.copy()
+    cols = [y for y in g.columns if y >= break_year]
+    idx = [c for c in excess.index if c in g.index]
+    factor = (1 - k * excess.reindex(idx)).clip(lower=0.5)
+    g.loc[idx, cols] = g.loc[idx, cols].div(factor, axis=0)
+    return g

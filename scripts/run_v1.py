@@ -196,7 +196,12 @@ def main(quick=False, district="test_valley"):
     _, idata, _ = v1.fit(H, homes_now, anchor, pph, draws=draws, tune=tune, seed=anchor)
     post = v1.posterior_draws(idata)
     diag_now = v1.diagnostics(idata)
-    monthly, level = v1.monthly_nowcast(H, homes_now, post, anchor, NOWCAST_END, rng)
+    snaps = {f"{anchor + 1}-06": None}
+    monthly, level = v1.monthly_nowcast(H, homes_now, post, anchor, NOWCAST_END, rng, snapshots=snaps)
+    if snaps[f"{anchor + 1}-06"] is not None:  # LSOA means at the next 30 June, used by the GP layer
+        pd.DataFrame({"code": H.index, "household_central": snaps[f"{anchor + 1}-06"],
+                      "household_end_central": level.mean(1)}).to_csv(
+            f"{OUT}/lsoa_june{anchor + 1}_and_end.csv", index=False)
     communal = float(info.communal.sum())
     monthly["new_homes_data"] = np.where(
         pd.PeriodIndex(monthly.month, freq="M") <= homes_now.epc_last_month,

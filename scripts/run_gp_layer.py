@@ -11,6 +11,8 @@ Reads <out>/backtest_detail.csv and writes, in the same folder:
   gp_thresholds.csv        T1-T11 for v1_gp (same thresholds as the district's v1 run)
   gp_weights.csv           blend weight chosen at each origin (from earlier origins only)
   gp_latest.csv            GP growth April 2025 -> latest April and July, by LSOA
+  gp_nowcast_lsoa.csv      v1 and GP-adjusted estimates for the latest month, with the
+                           2026 list cleaning modelled as a step (and without, for comparison)
   gp_summary.json
 """
 import argparse
@@ -32,7 +34,7 @@ GP_PATH = "data/raw/gp_lsoa_apr_jul_2016_2026.csv"
 def main(district="test_valley"):
     cfg = DISTRICTS[district]
     out = cfg["out"]
-    H, _, info = v1.load_truth(cfg["data"])
+    H, mye, info = v1.load_truth(cfg["data"])
     gp_apr = gpl.load_gp(GP_PATH, month=4)
     det = pd.read_csv(f"{out}/backtest_detail.csv")
     origins = sorted(det.origin.unique())
@@ -69,6 +71,40 @@ def main(district="test_valley"):
     def tot(g, y):
         return float(g.reindex([c for c in H.index if c in g.index])[y].sum())
 
+    # --- GP-adjusted nowcast (2026 list cleaning modelled as a step) ---------------
+    nowcast = {}
+    k, excess = gpl.list_cleaning_step(gp_jul, mye, H.index)
+    snap_path = f"{out}/lsoa_june{anchor + 1}_and_end.csv"
+    if os.path.exists(snap_path) and (anchor + 1) in gp_apr.columns:
+        snap = pd.read_csv(snap_path).set_index("code").reindex(H.index)
+        h1 = d[d.horizon == 1]
+        grid = np.linspace(0, 1, 21)
+        w_now = {}
+        for g, sub in h1.groupby("group"):  # weight from every scored origin (targets <= anchor)
+            ape = [np.nanmean(np.abs(w * sub.gp_ratio + (1 - w) * sub.v1 - sub.actual) / sub.actual) for w in grid]
+            w_now[g] = float(grid[int(np.nanargmin(ape))])
+        nc = pd.DataFrame({"code": H.index, "group": info.group.values,
+                           "v1_june": snap.household_central.values,
+                           "v1_end": snap.household_end_central.values})
+        for lab, g in (("corrected", gpl.correct_for_cleaning(gp_apr, k, excess)), ("raw", gp_apr)):
+            ratio = np.array([gpl.gp_ratio(g, c, anchor, anchor + 1) for c in H.index])
+            nc[f"gp_ratio_june_{lab}"] = H[anchor].values * ratio
+            w = nc.group.map(w_now).values
+            blend = w * nc[f"gp_ratio_june_{lab}"].fillna(nc.v1_june) + (1 - w) * nc.v1_june
+            nc[f"v1_gp_end_{lab}"] = nc.v1_end * blend / nc.v1_june
+        nc["w_gp"] = nc.group.map(w_now)
+        nc.round(1).to_csv(f"{out}/gp_nowcast_lsoa.csv", index=False)
+        monthly = pd.read_csv(f"{out}/monthly_nowcast_district.csv")
+        last = monthly.iloc[-1]
+        shift = nc.v1_gp_end_corrected.sum() - nc.v1_end.sum()
+        nowcast = dict(month=str(last["month"]), list_cleaning_k=round(k, 4), weights=w_now,
+                       v1_household=round(float(nc.v1_end.sum())),
+                       v1_gp_household_corrected=round(float(nc.v1_gp_end_corrected.sum())),
+                       v1_gp_household_raw_gp=round(float(nc.v1_gp_end_raw.sum())),
+                       v1_gp_lo90=round(float(last.household_lo90 + shift)),
+                       v1_gp_hi90=round(float(last.household_hi90 + shift)),
+                       note="range is v1's range moved by the GP adjustment, not re-estimated")
+
     s = scores.query("group == 'all'").set_index(["method", "horizon"]).mape.round(3)
     summary = dict(
         district=cfg["name"],
@@ -79,6 +115,7 @@ def main(district="test_valley"):
         gp_district_total_2021_lsoas={f"{lab}{y}": tot(g, y) for lab, g in (("apr", gp_apr), ("jul", gp_jul))
                                       for y in (anchor, anchor + 1)},
         household_mid_anchor=float(H[anchor].sum()),
+        nowcast=nowcast,
     )
     json.dump(summary, open(f"{out}/gp_summary.json", "w"), indent=2)
     print(thr.to_string(index=False))

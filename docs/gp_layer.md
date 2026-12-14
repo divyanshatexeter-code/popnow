@@ -98,6 +98,60 @@ predicting the next ONS release. That is useful in itself, because ONS estimates
 what planners use. But it is not proof of a better estimate of actual residents.
 Census 2031 is the only fully independent check.
 
+## 2026 list cleaning as a step break (v1.1)
+
+**Source says** (NHS England Digital): list-inflation work removed patients who no
+longer live in the area during 2026. **Data says** [Run]: the fall is concentrated where
+GP counts were furthest above ONS residents in 2025.
+
+**Model [I infer].** For each LSOA, *excess* = (GP July 2025 − ONS mid-2025 residents) /
+ONS mid-2025 residents, floored at 0. GP releases from 2026 on are treated as
+
+    GP observed = GP true × (1 − k × excess)
+
+k is estimated from the data as the slope of each LSOA's 2026 deviation from its own
+three-year GP trend on its excess, minus the average slope in three "placebo" years
+(2023–2025) with no cleaning drive. Releases from 2026 are then divided by
+(1 − k × excess) (capped at a 50% correction). Code: `src/gp_layer.py`
+(`list_cleaning_step`, `correct_for_cleaning`); a unit test checks that a known k is
+recovered.
+
+| | Test Valley | Brighton and Hove |
+|---|---|---|
+| Correlation of excess with 2026 deviation | −0.23 | −0.43 |
+| Slope in 2026 / average placebo slope | −0.069 / −0.038 | −0.169 / −0.027 |
+| k (cleaning per unit of excess) | 0.10 | 0.10 |
+| GP change April 2025 → April 2026, raw | −0.14% | −2.12% |
+| Same, after correction | +0.19% | −0.84% |
+| For comparison: ONS change mid-2024 → mid-2025 | +0.39% | −0.31% |
+
+**What this does and does not fix [I infer].** The correction removes most of the
+artificial fall that tracks over-registration. It cannot remove cleaning that is not
+related to the 2025 excess, so Brighton's corrected GP change is probably still too low.
+The back-test cannot test the correction, because it covers origins up to 2024 and the
+cleaning happened in 2026. It is an assumption checked only by its fit to one year.
+
+**Live nowcast with GP** (`outputs/<district>/gp_nowcast_lsoa.csv`, `gp_summary.json`
+under `nowcast`). v1's June 2026 level per LSOA is blended with the corrected GP ratio
+using the weights chosen on all back-test origins; the December figure is v1's
+December level times that blend ratio. The 90% range is v1's range moved by the same
+amount, **not** re-estimated.
+
+| December 2026, household residents (provisional) | Test Valley | Brighton and Hove |
+|---|---|---|
+| v1.1 alone | 134,700 | 277,600 |
+| v1.1 + GP, cleaning corrected (90% range) | 134,600 (133,500–135,700) | 275,800 (274,600–277,100) |
+| v1.1 + GP, raw GP (for comparison) | 134,400 | 273,800 |
+
+Blend weights on GP (from all back-test origins): Test Valley 0.5 established, 0.7
+high-growth; Brighton and Hove 0.6 and 0.9. Back-test one-year error of the blend on
+v1.1: Test Valley 1.46% (11 of 11), Brighton and Hove 1.68% (10 of 11, T9 fails).
+
+**Still a candidate, not the default.** Specification 6.7 makes GP the default only if
+the v1 model under it passes all health checks; v1.1 still fails H5 (ranges slightly too
+wide in-sample at 2 of 9 origins in Test Valley). DV decided on 14 Dec 2026 to keep H5
+strict. The H8 caveat (ONS estimates depend on GP data) also stands as a limitation.
+
 ## Known problems
 
 - **Over-registration.** In 2025 GP counts exceed ONS total residents by about 1.5% in
@@ -108,8 +162,8 @@ Census 2031 is the only fully independent check.
   fell by 2.7% (median LSOA −2.0%; student areas −14% to −18%). Test Valley fell 0.1%.
   NHS England says list-inflation work removed 105,684 patients nationally between
   September and October 2026. Applied naively, 2026 GP growth would show Brighton's
-  population falling. **The monthly nowcast does not use GP for 2026 yet.**
-  `gp_latest.csv` reports the movement so it can be watched.
+  population falling. Since v1.1 the cleaning is modelled as a step (next section).
+  `gp_latest.csv` still reports the raw movement so it can be watched.
 - **District totals disagree.** From 2016 to 2021 Brighton GP counts rose 4.4% while ONS
   total residents fell 1.2%. GP growth tracks the pattern *within* the district better
   than its total.
@@ -117,8 +171,8 @@ Census 2031 is the only fully independent check.
 
 ## Next steps
 
-1. Estimate a list-cleaning adjustment, for example from the district total against
-   ONS mid-2026 when it is published, before GP is used in the live nowcast.
+1. Check the list-cleaning step against ONS mid-2026 when it is published (expected
+   mid-2027). Until then the size of the step rests on one year of data.
 2. Model GP as an observation with its own bias per LSOA inside the Bayesian model,
    instead of blending outputs.
 3. Add January and October releases for quarterly timing.
