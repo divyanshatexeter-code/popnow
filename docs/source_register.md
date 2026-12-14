@@ -15,7 +15,7 @@ A sample was pulled for Test Valley where access allowed it. The samples are in 
 |---|---|---|---|---|---|---|
 | NHS GP registrations | Yes | Yes | **Quarterly at LSOA** (monthly only at practice level) | 1 Oct 2026 | Open bulk zip, no login | Yes: 81/81 LSOAs, 136,749 patients |
 | VOA council tax stock of properties | Yes | Yes | Annual | 31 Mar 2026 | Open bulk zip, no login | Yes: 81/81 LSOAs, 59,270 dwellings |
-| EPC new-build lodgements | Yes | No. Has postcode and UPRN, so it can be mapped to LSOA | Continuous (each certificate has a lodgement date) | Not checked: a login is needed to download | **Free GOV.UK One Login** for bulk CSV and API | **No**: blocked by the login |
+| EPC new-build lodgements | Yes | No. Has postcode and UPRN, so it can be mapped to LSOA | Continuous (each certificate has a lodgement date) | 26 Nov 2026 (latest lodgement in the export) | **Free GOV.UK One Login** for bulk CSV and API | Yes: 10,479 new homes, 2008–Nov 2026. **But the export appears to miss about half of new-build certificates since 2022** (see section 3) |
 | Water resource zone boundaries | Yes | No. Polygons, overlaid on LSOAs | Revised irregularly (last revised 8 Oct 2025) | Valid from 1 Apr 2025 | Open download and OGC API, no login | Yes: 11 zones touch Test Valley. Area-share crosswalk built |
 
 The brief was wrong on one point: **GP registrations are not monthly at LSOA level.** They are monthly by GP practice, but LSOA counts come only in the January, April, July and October releases.
@@ -135,7 +135,45 @@ Sample: `data/samples/voa_ctsop1_1_testvalley_2026-03-31.csv` (all bands).
 - One home can have more than one new-build EPC (for example a re-lodged certificate). De-duplicate by UPRN.
 - Fallback if the login route fails: MHCLG's live tables on energy performance of new dwellings give counts by local authority by quarter, with no login. That is only council level. Not checked in detail.
 
-**Blocked:** I could not try a download. Creating a GOV.UK One Login account is a step for DV.
+### Test Valley download (14 Dec 2026)
+
+**How:** signed in with GOV.UK One Login. I used "Download selected" with these filters: domestic, Test Valley, January 2008 to November 2026, all ratings, no recommendations. The service emails a link that works for 7 days. The file is a 61 MB CSV with 59,697 certificates and 93 columns.
+
+**Seen in the file**
+
+- `transaction_type` is recorded with inconsistent capitals ("New dwelling" 8,900, "new dwelling" 1,914), so match it case-insensitively. That gives 10,814 new-dwelling certificates, all of them SAP (`report_type` 3).
+- I de-duplicated by UPRN, or by address and postcode where UPRN is blank (174 certificates), keeping the first lodgement. That leaves **10,479 new homes**. 335 were repeat certificates for the same home.
+- UPRN source: 8,583 entered by the assessor, 2,057 address-matched later, 174 blank.
+- Inspection to lodgement: median 0 days, mean 16 days.
+- Mapped to LSOA by postcode (ONS Postcode Directory, via postcodes.io): 10,462 fall in Test Valley's 81 LSOAs, 16 postcodes did not match, and 1 falls outside the district.
+- New building is concentrated. The six 2021-only LSOAs (E01035450–E01035462, split from older ones because they grew) and E01023170/71 hold most of it. One LSOA (E01035457) has 1,182 new homes since 2008. 14 LSOAs have had 100 or more since 2016.
+
+**Coverage problem: the export does not match MHCLG's own published counts**
+
+MHCLG's live table NB1 (EPCs for new dwellings by local authority, to 30 Sep 2026) gives the count it publishes for Test Valley. The export, counting every new-dwelling certificate (not de-duplicated), compares like this:
+
+| Year | Export (this download) | NB1 published | Export ÷ NB1 |
+|---|---|---|---|
+| 2016 | 933 | 508 | 1.84 |
+| 2019 | 1,023 | 490 | 2.09 |
+| 2020 | 716 | 498 | 1.44 |
+| 2021 | 816 | 891 | 0.92 |
+| 2022 | 387 | 486 | 0.80 |
+| 2023 | 181 | 223 | 0.81 |
+| 2024 | 221 | 355 | 0.62 |
+| 2025 | 232 | 342 | 0.68 |
+| 2026 (Jan–Sep) | 156 | 314 | 0.50 |
+
+New-dwelling certificates in the export fall from about 70 a month in late 2021 to about 20 a month from mid-2022. NB1 shows no such drop.
+
+**I infer**
+
+- The two sources count different things before 2021. The export is roughly double NB1. NB1's notes say the register moved from a contractor to gov.uk on 20 September 2021, so earlier published counts may have been compiled differently. I have not confirmed this.
+- From 2022 the export holds fewer new builds than MHCLG publishes, and the shortfall grows: about 50% in 2026. A likely cause is that certificates under the newer SAP 10.2 schema (Part L 2021, from June 2022) are missing from, or classed differently in, the bulk export. This is a guess to raise with MHCLG (mhclg.digital-services@communities.gov.uk), not a finding.
+- **Do not use raw export counts as a new-homes series after 2021 until this is resolved.** For the back-test (2016–2025) the timing of new homes by LSOA is still useful, but the level needs scaling. NB1 by quarter or MHCLG net additional dwellings could anchor the district total.
+- An EPC marks when a home is completed, not when people move in, so a completion-to-occupation delay is still needed.
+
+Sample: `data/samples/epc_newbuild_lsoa_month_testvalley.csv` (count of de-duplicated new homes by LSOA and lodgement month). Address fields are not included, because they come under OS / Royal Mail terms.
 
 ---
 
@@ -191,7 +229,7 @@ Sample: `data/samples/lsoa_wrz_area_share_testvalley.csv` (approximate area shar
 ## Open items
 
 1. **GP licence:** confirm the licence statement on NHS England Digital before committing raw GP extracts to the public repo. The Test Valley sample is an aggregate, so the risk is low.
-2. **EPC:** DV to create a GOV.UK One Login account. Then download Test Valley domestic certificates, filter to new dwellings, and count by LSOA and month.
+2. **EPC:** explain the post-2021 gap between the bulk export and NB1 before using EPC counts as the new-homes layer. Ask MHCLG, and check another district to see if the same drop appears.
 3. **VOA:** download the 2025 CTSOP release so dwelling change by LSOA can be computed.
 4. **Crosswalk:** replace area shares with address-weighted shares (phase 3).
 5. **GP cadence:** decide whether monthly practice-level totals add enough to justify modelling them, or whether quarterly LSOA counts are enough.
