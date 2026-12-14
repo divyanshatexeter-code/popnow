@@ -1,0 +1,22 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-lock.txt
+      - name: Unit tests (data checks, no look-ahead, totals reconcile)
+        run: python -m pytest -q
+      - name: Quick end-to-end run (2 origins, fewer draws)
+        run: python scripts/run_v1.py --quick

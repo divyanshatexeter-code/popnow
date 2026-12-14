@@ -1,6 +1,6 @@
 # popnow – small-area population nowcasting on public data
 
-An open, reproducible test of the population-estimation approach I designed during my MBA consultancy for a UK water company (2026). That project worked with confidential company records. **This repository uses only public ONS data and contains no company data.**
+An open, reproducible test of the population-estimation approach I designed during my MBA consultancy for a UK water company (2026). That project worked with confidential company records. **This repository uses only public data (ONS, VOA, MHCLG) and contains no company data.**
 
 Test area: **Test Valley, Hampshire – all 81 small areas (LSOAs), 54,713 households, 128,862 household residents (Census 2021).**
 
@@ -16,7 +16,23 @@ Water companies, energy networks and councils need to know how many people live 
 
 Methods: hierarchical Bayesian models in PyMC (partial pooling across small areas), 10-fold cross-validation, rolling-origin back-test with no future data, 90% interval coverage checks.
 
-## Results (run 12 Dec 2026)
+## v1: adding new homes (14 Dec 2026)
+v1 adds the missing evidence: **when new homes are finished** (energy performance certificates for new dwellings, by month) and **how many** (Valuation Office Agency council tax records, by build year). A new home is assumed to add residents after a short delay, and estates keep filling up for a few years after they are built. Full write-up: [docs/v1_results.md](docs/v1_results.md).
+
+| 1 year ahead, 2016–2025 | All 81 areas | Established (62) | High-growth (19) |
+|---|---|---|---|
+| Best v0 method (own trend) | 2.06% | 1.45% | 4.03% |
+| **v1 with new homes** | **1.69%** | **1.29%** | **2.99%** |
+
+- v1 passes all 11 pass/fail thresholds set in advance in [docs/specification.md](docs/specification.md). Its 90% ranges contain the truth 93% of the time and are much narrower than v0's (median width 7.0% against 9.5%).
+- What it does not do well: three years ahead it still undercounts the high-growth areas by about 5%. It does not beat the simple trend in every year (it loses in 3 of 9 years in high-growth areas, worst around the 2021 Census). Two technical model checks narrowly fail, so **v1 is not yet the default model**.
+- The new-build certificate data released since 2022 holds 20–40% fewer homes than the council tax records. v1 takes the count from council tax records and only the timing from certificates.
+
+![Back-test error by method](outputs/v1/fig_v1_backtest.png)
+
+**Monthly estimate, December 2026 (provisional):** about **134,700 people living in households** (90% range 133,600–135,900), see `outputs/v1/monthly_nowcast_district.csv`. These figures are for people living in households; people in care homes and other communal establishments (1,632 at the 2021 Census) are added separately.
+
+## Results of v0 (run 12 Dec 2026)
 **A frozen figure drifts badly.** A figure frozen at 2011 would by mid-2025 be **19,000 people (16.3%) below** the published estimate for Test Valley. **25 of 81** small areas would be more than 10% out.
 
 ![Published population minus a figure frozen at 2011](outputs/fig1_frozen_gap.png)
@@ -33,7 +49,7 @@ Methods: hierarchical Bayesian models in PyMC (partial pooling across small area
 
 ![Back-test error by method](outputs/fig2_backtest.png)
 
-The honest reading: in established areas every method is within about 1.5%. **All the error sits in the new-build areas**, where the frozen figure is out by 6.8% a year. Pooling growth across areas does not fix that. What fixes it is evidence about new homes – the "population flows" layer that this public data set does not contain.
+The honest reading: in established areas every method is within about 1.5%. **Most of the error sits in the 19 high-growth areas** (population up more than 10% between 2011 and 2021), where the frozen figure is out by 5.4% after one year. Pooling growth across areas does not fix that. What fixes it is evidence about new homes – the "population flows" layer that this public data set does not contain.
 
 **Monthly nowcast, December 2026 (provisional):** about **135,900 people** (90% range 134,100–137,900), rolled forward from the mid-2025 estimate.
 
@@ -43,22 +59,29 @@ The honest reading: in established areas every method is within about 1.5%. **Al
 3. Growth comes from new housing. The next data layer has to be housing completions, new connections or GP registrations, not more statistical smoothing.
 
 ## Next steps
-- Add a new-homes layer: council housing completions or EPC records for new dwellings, to model flows into new estates.
-- Add NHS GP registrations by LSOA (monthly) as a timely population signal, with its known coverage bias modelled.
+- ~~Add a new-homes layer~~ Done in v1 (EPC timing, VOA counts).
+- Fix the two model checks that v1 narrowly fails, then make v1 the default.
+- Add NHS GP registrations by LSOA (published quarterly at this level) as a timely population signal, with its known over-count modelled.
 - Add a spatial crosswalk from LSOAs to water resource zones (address-weighted) and carry the allocation uncertainty forward.
 - Run a second contrasting district (urban or coastal).
 
 ## Run it
 ```
-pip install pymc arviz pandas matplotlib
-python run_all.py      # about 10 minutes on a laptop
+pip install -r requirements-lock.txt   # pinned versions, Python 3.13
+python -m pytest -q                    # data checks, no look-ahead, totals add up
+python run_all.py                      # v0, about 10 minutes on a laptop
+python scripts/run_v1.py               # v1 back-test and monthly estimate, about 15 minutes
+python scripts/v1_figures.py
 ```
-Outputs are written to `outputs/` (CSV results, `summary.json`, figures).
+Outputs are written to `outputs/` (v0) and `outputs/v1/`. GitHub Actions runs the tests on every pull request and the full v1 model once a month (see [docs/automation.md](docs/automation.md)).
 
-## Data sources (all public, Open Government Licence)
+## Data sources (all public)
 - ONS Census 2021 via Nomis: TS044 Accommodation type (NM_2062_1), TS017 Household size (NM_2037_1), TS001 Residents by type (NM_2021_1)
 - ONS small-area population estimates, 2021-based LSOAs (NM_2014_1), mid-2011 to mid-2025
 - Extract: `data/raw/test_valley_lsoa.csv`, pulled from the Nomis API on 12 Dec 2026
+- MHCLG energy performance certificates for new dwellings, Test Valley, 2008–Nov 2026, counted by LSOA and month (`data/samples/`)
+- VOA Council Tax stock of properties 2026, table CTSOP 4.1, properties by build year and LSOA (`data/raw/`)
+- Full list, with licences and known problems: [docs/source_register.md](docs/source_register.md)
 
 ## Author
 Divyansh Saxena – One Planet MBA (University of Exeter), BEng Civil Engineering.

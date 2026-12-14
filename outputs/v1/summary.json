@@ -1,0 +1,147 @@
+{
+  "run": "full",
+  "origins": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+  ],
+  "draws": 1000,
+  "thresholds": [
+    {
+      "id": "T1",
+      "metric": "mape",
+      "group": "all",
+      "horizon": 1,
+      "must": "< 2.03",
+      "v1": 1.69,
+      "result": "PASS"
+    },
+    {
+      "id": "T2",
+      "metric": "mape",
+      "group": "high_growth",
+      "horizon": 1,
+      "must": "<= 3.5",
+      "v1": 2.99,
+      "result": "PASS"
+    },
+    {
+      "id": "T3",
+      "metric": "mape",
+      "group": "established",
+      "horizon": 1,
+      "must": "<= 1.4",
+      "v1": 1.29,
+      "result": "PASS"
+    },
+    {
+      "id": "T4",
+      "metric": "p90_ape",
+      "group": "all",
+      "horizon": 1,
+      "must": "<= 4.5",
+      "v1": 3.43,
+      "result": "PASS"
+    },
+    {
+      "id": "T5",
+      "metric": "bias",
+      "group": "high_growth",
+      "horizon": 1,
+      "must": "-2.0 to 2.0",
+      "v1": -1.7,
+      "result": "PASS"
+    },
+    {
+      "id": "T6",
+      "metric": "bias",
+      "group": "all",
+      "horizon": 1,
+      "must": "-0.5 to 0.5",
+      "v1": -0.2,
+      "result": "PASS"
+    },
+    {
+      "id": "T7",
+      "metric": "coverage90",
+      "group": "all",
+      "horizon": 1,
+      "must": "85.0 to 97.0",
+      "v1": 93.0,
+      "result": "PASS"
+    },
+    {
+      "id": "T8",
+      "metric": "coverage90",
+      "group": "high_growth",
+      "horizon": 1,
+      "must": ">= 80.0",
+      "v1": 90.64,
+      "result": "PASS"
+    },
+    {
+      "id": "T9",
+      "metric": "width90",
+      "group": "all",
+      "horizon": 1,
+      "must": "<= 7.0",
+      "v1": 6.95,
+      "result": "PASS"
+    },
+    {
+      "id": "T10",
+      "metric": "width90",
+      "group": "high_growth",
+      "horizon": 1,
+      "must": "<= 20.0",
+      "v1": 13.16,
+      "result": "PASS"
+    },
+    {
+      "id": "T11",
+      "metric": "mape",
+      "group": "all",
+      "horizon": 3,
+      "must": "<= 5.29",
+      "v1": 3.31,
+      "result": "PASS"
+    }
+  ],
+  "all_must_pass": true,
+  "prior_predictive": {
+    "beta_share_1_to_4": 0.9965,
+    "change_share_m15_p40": 0.9834135802469136,
+    "change_pct_p01": -9.651739138935111,
+    "change_pct_p99": 43.832169452635185
+  },
+  "nowcast_fit_health": {
+    "max_rhat": 1.0055995388496972,
+    "min_ess_bulk": 1311.6872974324617,
+    "min_ess_tail": 1304.8996530412708,
+    "divergences": 0
+  },
+  "health_all_pass": {
+    "H2_rhat": true,
+    "H3_ess": true,
+    "H4_divergences": true,
+    "H5_ppc": false
+  },
+  "nowcast": {
+    "month": "2026-12",
+    "household_central": 134710.42733875912,
+    "household_median": 134706.89634713007,
+    "household_lo90": 133557.68079401337,
+    "household_hi90": 135876.72976899886,
+    "communal_held_at_census": 1632.0,
+    "total_central": 136342.42733875912,
+    "voa_last_year": 2025,
+    "epc_last_month": "2026-11",
+    "scale_recent": 1.2053571428571428
+  }
+}
