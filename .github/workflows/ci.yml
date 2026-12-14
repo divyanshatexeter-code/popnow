@@ -22,3 +22,5 @@ jobs:
         run: python scripts/run_v1.py --quick
       - name: GP layer on the quick run
         run: python scripts/run_gp_layer.py
+      - name: Shadow release from the quick run (checks the release builder end to end)
+        run: python scripts/make_release.py --release ci-test --out /tmp/release
