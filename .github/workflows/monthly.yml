@@ -1,8 +1,13 @@
 name: monthly nowcast
 
 # Runs on the 3rd of each month at 06:00 UTC, and on demand.
-# It re-fits the model on the data committed to the repository and publishes the
-# outputs as a downloadable artifact. It does not change the repository.
+# It re-fits the model on the data committed to the repository, publishes the
+# outputs as a downloadable artifact, and then builds the monthly shadow release
+# (scripts/make_release.py) as a GitHub pre-release tagged shadow-YYYY-MM.
+# The release is a draft unless the repository variable SHADOW_RELEASE_PUBLISH
+# is "true" (Settings > Secrets and variables > Actions > Variables).
+# The reference month is the month that has just ended, so the run on 3 January
+# reports the population at the end of December. See docs/shadow_release.md.
 # Refreshing the input data (EPC, VOA, NB1, GP) is still a manual step: see
 # docs/automation.md.
 # The two districts run as separate jobs in parallel. Brighton and Hove has 165 LSOAs
@@ -11,6 +16,18 @@ on:
   schedule:
     - cron: "0 6 3 * *"
   workflow_dispatch:
+    inputs:
+      reference_month:
+        description: "Reference month YYYY-MM (blank = the month that has just ended)"
+        required: false
+        default: ""
+      make_release:
+        description: "Build the shadow release after the model runs"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
 
 jobs:
   nowcast:
@@ -28,6 +45,11 @@ jobs:
           cache: pip
       - run: pip install -r requirements-lock.txt
       - run: python -m pytest -q
+      - name: Set the reference month
+        run: |
+          REF="${{ inputs.reference_month }}"
+          if [ -z "$REF" ]; then REF=$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m); fi
+          echo "POPNOW_NOWCAST_END=$REF" >> "$GITHUB_ENV"
       - name: Full v1 run (back-test + monthly nowcast)
         run: python scripts/run_v1.py --district ${{ matrix.district }}
       - name: GP layer (back-test scores and latest GP movement)
@@ -37,3 +59,71 @@ jobs:
           name: popnow-${{ matrix.district }}-${{ github.run_number }}
           path: outputs/
           retention-days: 400
+
+  release:
+    needs: nowcast
+    # Build the release even if one district failed; make_release.py says which is missing.
+    if: ${{ always() && (github.event_name == 'schedule' || inputs.make_release) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-lock.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: popnow-*-${{ github.run_number }}
+          path: artifacts
+      - name: Put this run's outputs in place
+        run: |
+          N=${{ github.run_number }}
+          if [ -d artifacts/popnow-test_valley-$N/v1 ]; then
+            rm -rf outputs/v1 && cp -r artifacts/popnow-test_valley-$N/v1 outputs/v1
+          else rm -rf outputs/v1; fi
+          if [ -d artifacts/popnow-brighton_hove-$N/v1_brighton_hove ]; then
+            rm -rf outputs/v1_brighton_hove && cp -r artifacts/popnow-brighton_hove-$N/v1_brighton_hove outputs/v1_brighton_hove
+          else rm -rf outputs/v1_brighton_hove; fi
+      - name: Fetch the previous shadow release (drafts included)
+        run: |
+          REL=$(date -u +%Y-%m)
+          echo "REL=$REL" >> "$GITHUB_ENV"
+          mkdir -p previous
+          PREV_ID=$(gh api "repos/$REPO/releases?per_page=100" --jq \
+            "[.[] | select(.tag_name | startswith(\"shadow-\")) | select(.tag_name < \"shadow-$REL\")]
+             | sort_by(.tag_name) | last | .id // empty")
+          if [ -n "$PREV_ID" ]; then
+            for f in release.json revisions_log.csv; do
+              AID=$(gh api "repos/$REPO/releases/$PREV_ID/assets" --jq ".[] | select(.name == \"$f\") | .id")
+              if [ -n "$AID" ]; then
+                gh api -H "Accept: application/octet-stream" "repos/$REPO/releases/assets/$AID" > "previous/$f"
+              fi
+            done
+          fi
+          ls -l previous
+      - name: Build the release
+        run: python scripts/make_release.py --release "$REL" --out "release/$REL" --previous previous
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shadow-release-${{ github.run_number }}
+          path: release/
+          retention-days: 400
+      - name: Publish as a GitHub pre-release
+        run: |
+          TAG="shadow-$REL"
+          REF=$(python -c "import json;print(json.load(open('release/$REL/release.json'))['reference_month'])")
+          TITLE="Shadow release $REL (population at end of $REF, experimental)"
+          # A re-run in the same month replaces that month's release (drafts included).
+          OLD=$(gh api "repos/$REPO/releases?per_page=100" --jq ".[] | select(.tag_name == \"$TAG\") | .id")
+          for id in $OLD; do gh api -X DELETE "repos/$REPO/releases/$id"; done
+          DRAFT="--draft"
+          if [ "${{ vars.SHADOW_RELEASE_PUBLISH }}" = "true" ]; then DRAFT=""; fi
+          gh release create "$TAG" release/$REL/* $DRAFT --prerelease --target "$GITHUB_SHA" \
+            --title "$TITLE" --notes-file "release/$REL/release.md"

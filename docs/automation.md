@@ -1,13 +1,13 @@
 # Automation
 
-Status: 14 December 2026.
+Status: 14 December 2026 (shadow release added the same day).
 
 ## What runs by itself
 
 | Workflow | When | What it does |
 |---|---|---|
 | `.github/workflows/ci.yml` | Every pull request and every push to `main` | Installs the pinned environment, runs the unit tests (`tests/`), then a quick end-to-end run of v1 (2 origins, fewer draws) and the GP layer on that run. |
-| `.github/workflows/monthly.yml` | 06:00 UTC on the 3rd of each month, or by hand (Actions tab, "Run workflow") | Runs the two districts as parallel jobs. Each runs the tests, the full v1 back-test, a nowcast to the current month and the GP layer (`scripts/run_gp_layer.py`), and saves `outputs/` as a downloadable artifact for 400 days. Brighton and Hove takes about 2.5 hours. It does not change the repository. |
+| `.github/workflows/monthly.yml` | 06:00 UTC on the 3rd of each month, or by hand (Actions tab, "Run workflow") | Runs the two districts as parallel jobs. Each runs the tests, the full v1 back-test, a nowcast to the end of the month that has just ended and the GP layer (`scripts/run_gp_layer.py`), and saves `outputs/` as a downloadable artifact for 400 days. Brighton and Hove takes about 2.5 hours. A final job builds the monthly **shadow release** (`scripts/make_release.py`) and attaches it to a GitHub pre-release `shadow-YYYY-MM`, as a draft unless the variable `SHADOW_RELEASE_PUBLISH` is `true`. See [shadow_release.md](shadow_release.md). It does not change the code on `main`. |
 
 The environment is pinned twice: `requirements.txt` lists the direct dependencies,
 `requirements-lock.txt` every package (from `pip freeze`, Python 3.13).
