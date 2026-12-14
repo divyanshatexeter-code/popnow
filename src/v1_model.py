@@ -28,6 +28,9 @@ from src import new_homes as nh
 FIRST_TRAIN_YEAR = 2012
 RECENT_YEARS = 5  # homes completed 1-5 years earlier keep adding residents (estates fill up)
 NU = 4
+ESTIMATE_NU = True
+TAU_S_PRIOR = 0.25  # spread of noise scale between LSOAs (was 0.5; changed 14 Dec 2026, see spec change log)
+OCC_PRIOR = (3, 2)  # Beta prior: mean 0.6 of new homes occupied in their completion year
 
 
 def load_truth(path="data/raw/test_valley_lsoa.csv"):
@@ -75,18 +78,25 @@ def training_arrays(H, homes, origin):
 
 
 def build_model(H, homes, origin, pph_prior):
-    i_idx, _, prev, y, e_idx = training_arrays(H, homes, origin)
+    i_idx, t_arr, prev, y, e_idx = training_arrays(H, homes, origin)
+    years = list(range(FIRST_TRAIN_YEAR, origin + 1))
+    t_idx = t_arr - FIRST_TRAIN_YEAR
     n = len(H)
     C = pt.as_tensor_variable(homes.cumulative())
     with pm.Model() as model:
-        beta = pm.TruncatedNormal("beta", mu=pph_prior, sigma=0.5, lower=0)
+        # Residents added per new home in its completion year = people per occupied new
+        # home (Census prior, checked by H1) x share of new homes occupied by then.
+        # The split was made 14 Dec 2026 after H1 failed (see specification change log).
+        pph_new = pm.TruncatedNormal("pph_new", mu=pph_prior, sigma=0.5, lower=0)
+        occ = pm.Beta("occ_first_year", OCC_PRIOR[0], OCC_PRIOR[1])
+        beta = pm.Deterministic("beta", pph_new * occ)
         d = pm.TruncatedNormal("delay_months", mu=3, sigma=2, lower=0, upper=11)
         r0 = pm.Normal("r0", 0, 0.01)
         tau_r = pm.HalfNormal("tau_r", 0.01)
         z_r = pm.Normal("z_r", 0, 1, shape=n)
         r = pm.Deterministic("r", r0 + tau_r * z_r)
         log_s0 = pm.Normal("log_s0", np.log(0.015), 0.5)
-        tau_s = pm.HalfNormal("tau_s", 0.5)
+        tau_s = pm.HalfNormal("tau_s", TAU_S_PRIOR)
         z_s = pm.Normal("z_s", 0, 1, shape=n)
         s = pm.Deterministic("s", pt.exp(log_s0 + tau_s * z_s))
         gamma = pm.HalfNormal("gamma", 0.2)  # estates fill up, they do not empty
@@ -94,8 +104,14 @@ def build_model(H, homes, origin, pph_prior):
         N = _interp_pt(C, i_idx, e_idx - d) - _interp_pt(C, i_idx, e_idx - 12 - d)
         R = _interp_pt(C, i_idx, e_idx - 12 - d) - _interp_pt(C, i_idx, e_idx - 12 * (1 + RECENT_YEARS) - d)
         mu = prev * r[i_idx] + beta * N + gamma * R
-        sigma = pt.sqrt((s[i_idx] * prev) ** 2 + (omega * N) ** 2)
-        pm.StudentT("dH", nu=NU, mu=mu, sigma=sigma, observed=y)
+        # Year-level noise scale: some years (e.g. Census rebasing) are noisier for all LSOAs
+        tau_t = pm.HalfNormal("tau_t", 0.5)
+        z_t = pm.Normal("z_t", 0, 1, shape=len(years))
+        eta = pm.Deterministic("eta", tau_t * z_t)
+        sigma = pt.sqrt((s[i_idx] * pt.exp(eta[t_idx]) * prev) ** 2 + (omega * N) ** 2)
+        # Tail weight estimated from the data (Gamma(2, 0.1) prior, Juarez and Steel 2010)
+        nu = pm.Gamma("nu", 2, 0.1) if ESTIMATE_NU else NU
+        pm.StudentT("dH", nu=nu, mu=mu, sigma=sigma, observed=y)
     return model, (i_idx, prev, y, e_idx)
 
 
@@ -111,9 +127,23 @@ def posterior_draws(idata):
     p = idata.posterior
     p = p.to_dataset() if hasattr(p, "to_dataset") else p  # ArviZ 1.x returns a DataTree
     p = p.stack(sample=("chain", "draw"))
-    out = {k: p[k].values for k in ["beta", "gamma", "delay_months", "r", "s", "omega"]}
-    out["r"], out["s"] = out["r"].reshape(-1, out["beta"].size), out["s"].reshape(-1, out["beta"].size)
+    keys = ["beta", "gamma", "delay_months", "r", "s", "omega", "tau_t", "eta"] + (["nu"] if "nu" in p else [])
+    out = {k: p[k].values for k in keys}
+    S = out["beta"].size
+    out["r"], out["s"], out["eta"] = (out["r"].reshape(-1, S), out["s"].reshape(-1, S),
+                                      out["eta"].reshape(-1, S))
+    out["first_year"] = FIRST_TRAIN_YEAR
     return out
+
+
+def _year_scale(post, t, rng):
+    """exp(eta_t): the fitted year effect for a training year, a new draw otherwise."""
+    k = t - post.get("first_year", FIRST_TRAIN_YEAR)
+    if "eta" in post and 0 <= k < post["eta"].shape[0]:
+        return np.exp(post["eta"][k])
+    if "tau_t" in post:
+        return np.exp(post["tau_t"] * rng.standard_normal(post["tau_t"].shape))
+    return 1.0
 
 
 def simulate_years(H_start, homes, start_year, end_year, post, rng):
@@ -126,15 +156,16 @@ def simulate_years(H_start, homes, start_year, end_year, post, rng):
         e = homes.month_index(f"{t}-06")
         N = _interp_np(C, e - d) - _interp_np(C, e - 12 - d)  # n x S
         R = _interp_np(C, e - 12 - d) - _interp_np(C, e - 12 * (1 + RECENT_YEARS) - d)
-        sd = np.sqrt((post["s"] * level) ** 2 + (post["omega"] * N) ** 2)
+        sd = np.sqrt((post["s"] * _year_scale(post, t, rng) * level) ** 2 + (post["omega"] * N) ** 2)
         level = (level * (1 + post["r"]) + post["beta"] * N + post["gamma"] * R
-                 + sd * rng.standard_t(NU, size=level.shape))
+                 + sd * rng.standard_t(post.get("nu", NU), size=level.shape))
     return level
 
 
 def diagnostics(idata):
-    summ = az.summary(idata, var_names=["beta", "gamma", "delay_months", "r0", "tau_r", "r",
-                                        "log_s0", "tau_s", "s", "omega"])
+    summ = az.summary(idata, var_names=["pph_new", "occ_first_year", "beta", "gamma", "delay_months",
+                                        "r0", "tau_r", "r", "log_s0", "tau_s", "s", "omega",
+                                        "tau_t", "eta"] + (["nu"] if "nu" in idata.posterior else []))
     return dict(max_rhat=float(summ.r_hat.max()), min_ess_bulk=float(summ.ess_bulk.min()),
                 min_ess_tail=float(summ.ess_tail.min()),
                 divergences=int(idata.sample_stats.diverging.sum()))
@@ -155,15 +186,18 @@ def prior_predictive(H, homes, origin, pph_prior, samples=2000, seed=0):
     with model:
         pri = pm.sample_prior_predictive(samples, random_seed=seed)
     beta = pri.prior["beta"].values.ravel()
+    pph_new = pri.prior["pph_new"].values.ravel()
     dH = pri.prior_predictive["dH"].values.reshape(samples, -1)
     change = dH / arrays[1][None, :]
-    return dict(beta_share_1_to_4=float(((beta >= 1) & (beta <= 4)).mean()),
+    # H1 part 1 is about residents per *occupied* home, i.e. pph_new
+    return dict(beta_share_1_to_4=float(((pph_new >= 1) & (pph_new <= 4)).mean()),
+                beta_first_year_mean=float(beta.mean()),
                 change_share_m15_p40=float(((change >= -0.15) & (change <= 0.40)).mean()),
                 change_pct_p01=float(np.percentile(change, 1) * 100),
                 change_pct_p99=float(np.percentile(change, 99) * 100)), beta, change.ravel()
 
 
-def monthly_nowcast(H, homes, post, anchor_year, end, rng, provisional_months=5):
+def monthly_nowcast(H, homes, post, anchor_year, end, rng, provisional_months=5, snapshots=None):
     """Roll forward month by month from the 30 June anchor to `end`.
 
     Returns (district table, LSOA draws at `end`). The central estimate is the
@@ -177,6 +211,7 @@ def monthly_nowcast(H, homes, post, anchor_year, end, rng, provisional_months=5)
     S = post["beta"].shape[-1]
     d = post["delay_months"]
     level = np.repeat(H[anchor_year].values[:, None], S, axis=1).astype(float)
+    scale_cache = {}
     months = pd.period_range(f"{anchor_year}-06", end, freq="M")
     rows = []
     for k, m in enumerate(months):
@@ -184,10 +219,15 @@ def monthly_nowcast(H, homes, post, anchor_year, end, rng, provisional_months=5)
             e = homes.month_index(m)
             n_m = _interp_np(C, e - d) - _interp_np(C, e - 1 - d)
             R = _interp_np(C, e - 12 - d) - _interp_np(C, e - 12 * (1 + RECENT_YEARS) - d)
-            sd = np.sqrt((post["s"] * level) ** 2 / 12 + (post["omega"] * n_m) ** 2)
+            yr = m.year + (1 if m.month > 6 else 0)  # July Y to June Y+1 belongs to year Y+1
+            if yr not in scale_cache:
+                scale_cache[yr] = _year_scale(post, yr, rng)
+            sd = np.sqrt((post["s"] * scale_cache[yr] * level) ** 2 / 12 + (post["omega"] * n_m) ** 2)
             level = (level * (1 + post["r"]) ** (1 / 12) + post["beta"] * n_m
-                     + post["gamma"] * R / 12 + sd * rng.standard_t(NU, size=level.shape))
+                     + post["gamma"] * R / 12 + sd * rng.standard_t(post.get("nu", NU), size=level.shape))
         tot = level.sum(0)
+        if snapshots is not None and str(m) in snapshots:
+            snapshots[str(m)] = level.mean(1)
         if k == 0:
             status = "anchored"
         elif k >= len(months) - provisional_months:

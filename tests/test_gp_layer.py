@@ -54,3 +54,18 @@ def test_repository_gp_file_covers_both_districts():
     bh = pd.read_csv("data/raw/brighton_hove_lsoa.csv").code
     for c in list(tv) + list(bh):
         assert np.isfinite(gpl.gp_ratio(g, c, 2016, 2026)), c
+
+
+def test_cleaning_step_recovers_known_k():
+    codes = [f"E0100{i:04d}" for i in range(40)]
+    rng = np.random.default_rng(1)
+    excess = pd.Series(np.linspace(0, 0.3, 40), index=codes)
+    ons = pd.DataFrame({y: 1000.0 for y in range(2020, 2027)}, index=codes)
+    gp = pd.DataFrame(index=codes, columns=range(2020, 2027), dtype=float)
+    for y in range(2020, 2027):
+        gp[y] = ons[y] / (1 - excess) * (1 + 0.002 * rng.standard_normal(40))
+    gp[2026] = gp[2026] * (1 - 0.1 * excess)  # cleaning removes 10% of the over-count
+    k, ex = gpl.list_cleaning_step(gp, ons, codes)
+    assert abs(k - 0.1) < 0.02
+    fixed = gpl.correct_for_cleaning(gp, k, ex)
+    assert np.allclose(fixed[2026] / gp[2025], 1, atol=0.01)

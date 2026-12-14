@@ -303,3 +303,39 @@ Health: **H2 and H3 still fail** (R-hat up to 1.41, bulk ESS down to 8, in 2016,
 276,200 to 278,900), plus 8,500 communal residents held at Census 2021, about 286,100
 in all. The VOA-only run gave 277,900. The GP layer is not used in this figure.
 
+
+## 8. Health-check fixes (v1.1, 14 Dec 2026)
+
+v1 was not the default because two health checks failed narrowly: H1 (prior predictive)
+and H5 (posterior predictive). Three model changes were made. All three were chosen
+**after** seeing those failures and are logged in the specification change log.
+
+| Change | Why | Effect |
+|---|---|---|
+| Residents per new home split into **people per occupied new home** (prior: Census 2021 people per household, 2.36 in Test Valley) **x share occupied in the completion year** (Beta(3, 2) prior, mean 0.6) | The old prior put Census household size straight onto every new home in its first year. In big building years (new homes up to a quarter of an LSOA's residents) that implied more than +40% growth in a year. The largest real jump in the data is +31.5%, and real first-year gains were about 1.0–1.7 people per home. Estates fill gradually, and the estate-fill term already covers later years. | H1 change check 98.3% → 99.2% (pass). The people-per-home check is now made on people per *occupied* home, as H1 is worded: 99.7%. |
+| Tail weight of the noise **estimated from the data** (Gamma(2, 0.1) prior) instead of fixed at 4 | A fixed heavy tail made the 90% ranges too wide for typical LSOAs. The data choose about 30 degrees of freedom, close to normal. | In-sample coverage falls from 96–100% to 93–99% |
+| **Year-level noise scale** and tighter pooling of the LSOA noise scale (prior on its spread 0.5 → 0.25) | Some years are noisier for every LSOA (for example the Census 2021 rebasing). The wide pooling prior also produced extreme noise scales in the prior check. | Year effects are small (spread about 0.15). Tighter pooling helps H1. |
+
+**Test Valley results [Run]** (`outputs/v1/`):
+
+| | v1 (before) | v1.1 |
+|---|---|---|
+| Error, all, 1 year | 1.69% | **1.68%** |
+| Error, high-growth / established | 2.99% / 1.29% | 2.95% / 1.29% |
+| 90% coverage, all | 92.7% | 91.6% |
+| Median 90% width, all | 6.94% (T9 marginal) | **6.42%** |
+| Error, 3 years | 3.32% | 3.30% |
+| T1–T11 | all pass | all pass |
+| H1 prior check | fail (98.3%) | **pass (99.2%)** |
+| H2–H4 | pass | pass |
+| H5 posterior check | fail in 3 of 9 origins | **fail in 2 of 9** (2016: 80 of 81 LSOAs inside, 2023: 79 of 81; at most 78 allowed). Average over origins 94.9% |
+
+**What this says [I infer]:** the model is now sharper (narrower ranges, same accuracy),
+and the prior is realistic. The ranges are still slightly too wide **in-sample**,
+although out-of-sample coverage (91.6%) is right on target. Under specification 6.7, v1
+is still not the default while H5 fails. Whether H5 should be judged per origin or on
+the average is a rule question for DV, not something to change quietly after seeing
+the result.
+
+December 2026 (provisional): about **134,700** household residents (v1.1). With the GP
+layer and the 2026 list cleaning modelled: about 134,600 (90% range 133,500 to 135,700).
