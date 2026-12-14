@@ -28,7 +28,9 @@ v1 adds the missing evidence: **when new homes are finished** (energy performanc
 - What it does not do well: three years ahead it still undercounts the high-growth areas by about 5%. It does not beat the simple trend in every year (it loses in 3 of 9 years in high-growth areas, worst around the 2021 Census). Two technical model checks narrowly fail, so **v1 is not yet the default model**.
 - The new-build certificate data released since 2022 holds 20–40% fewer homes than the council tax records. v1 takes the count from council tax records and only the timing from certificates.
 
-**Second district, Brighton and Hove (a city of flats and students):** here a frozen figure is as good as any method (1.91% error against v1's 1.92%), because little is built. v1 fails 4 of the 11 thresholds and its sampler does not settle without monthly new-build records. That is a useful negative result: the new-homes layer earns its place where homes are built, not everywhere. Details in [docs/v1_results.md](docs/v1_results.md#7-second-district-brighton-and-hove-run-14-dec-2026).
+**Second district, Brighton and Hove (a city of flats and students):** here a frozen figure is as good as any method (1.91% error against v1's 1.92%), because little is built. Even with monthly new-build records, v1 fails 3 of the 11 thresholds and its sampler does not settle. That is a useful negative result: the new-homes layer earns its place where homes are built, not everywhere. Details in [docs/v1_results.md](docs/v1_results.md#7b-brighton-and-hove-rerun-with-epc-timing-14-dec-2026-later-the-same-day).
+
+**GP registrations (candidate layer):** the change in GP registrations between quarterly releases is the strongest single signal found so far. Blended with v1, one-year error falls to **1.46%** in Test Valley and **1.67%** in Brighton and Hove (10 of 11 thresholds pass there). It is not the default yet, for two reasons. ONS builds its own small-area estimates partly from GP data, so this test flatters it. And the NHS cleaned GP lists in 2026, which would wrongly show Brighton shrinking by about 2.7%. Details in [docs/gp_layer.md](docs/gp_layer.md).
 
 ![Back-test error by method](outputs/v1/fig_v1_backtest.png)
 
@@ -73,7 +75,8 @@ pip install -r requirements-lock.txt   # pinned versions, Python 3.13
 python -m pytest -q                    # data checks, no look-ahead, totals add up
 python run_all.py                      # v0, about 10 minutes on a laptop
 python scripts/run_v1.py               # v1 back-test and monthly estimate, Test Valley, about 15 minutes
-python scripts/run_v1.py --district brighton_hove   # second district, about 30 minutes
+python scripts/run_v1.py --district brighton_hove   # second district, about 2 hours
+python scripts/run_gp_layer.py --district test_valley   # GP layer on a finished run (seconds)
 python scripts/v1_figures.py
 ```
 Outputs are written to `outputs/` (v0) and `outputs/v1/`. GitHub Actions runs the tests on every pull request and the full v1 model once a month (see [docs/automation.md](docs/automation.md)).
@@ -82,7 +85,8 @@ Outputs are written to `outputs/` (v0) and `outputs/v1/`. GitHub Actions runs th
 - ONS Census 2021 via Nomis: TS044 Accommodation type (NM_2062_1), TS017 Household size (NM_2037_1), TS001 Residents by type (NM_2021_1)
 - ONS small-area population estimates, 2021-based LSOAs (NM_2014_1), mid-2011 to mid-2025
 - Extract: `data/raw/test_valley_lsoa.csv`, pulled from the Nomis API on 12 Dec 2026
-- MHCLG energy performance certificates for new dwellings, Test Valley, 2008–Nov 2026, counted by LSOA and month (`data/samples/`)
+- MHCLG energy performance certificates for new dwellings, Test Valley and Brighton and Hove, 2008–Nov 2026, counted by LSOA and month (`data/samples/`)
+- NHS England Digital, Patients Registered at a GP Practice, LSOA files, April and July 2016–2026, summed over practices (`data/raw/gp_lsoa_apr_jul_2016_2026.csv`)
 - VOA Council Tax stock of properties 2026, table CTSOP 4.1, properties by build year and LSOA (`data/raw/`)
 - Full list, with licences and known problems: [docs/source_register.md](docs/source_register.md)
 

@@ -1,0 +1,21 @@
+{
+  "district": "Test Valley",
+  "mape_all": {
+    "v1_h1": 1.691,
+    "v1_h3": 3.321,
+    "gp_ratio_h1": 1.462,
+    "gp_ratio_h3": 2.554,
+    "v1_gp_h1": 1.459,
+    "v1_gp_h3": 3.181
+  },
+  "thresholds_v1_gp_pass": 11,
+  "thresholds_v1_pass": 11,
+  "thresholds_total": 11,
+  "gp_district_total_2021_lsoas": {
+    "apr2025": 137758.0,
+    "apr2026": 137566.0,
+    "jul2025": 137803.0,
+    "jul2026": 137600.0
+  },
+  "household_mid_anchor": 134066.0
+}

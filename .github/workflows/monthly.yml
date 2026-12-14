@@ -5,6 +5,8 @@ name: monthly nowcast
 # outputs as a downloadable artifact. It does not change the repository.
 # Refreshing the input data (EPC, VOA, NB1, GP) is still a manual step: see
 # docs/automation.md.
+# The two districts run as separate jobs in parallel. Brighton and Hove has 165 LSOAs
+# and three new-homes variants, so its back-test takes about 2.5 hours on 4 cores.
 on:
   schedule:
     - cron: "0 6 3 * *"
@@ -13,7 +15,11 @@ on:
 jobs:
   nowcast:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        district: [test_valley, brighton_hove]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,14 +28,12 @@ jobs:
           cache: pip
       - run: pip install -r requirements-lock.txt
       - run: python -m pytest -q
-      - name: Full v1 run, Test Valley (back-test + monthly nowcast)
-        run: python scripts/run_v1.py
-      - name: Full v1 run, Brighton and Hove
-        run: python scripts/run_v1.py --district brighton_hove
+      - name: Full v1 run (back-test + monthly nowcast)
+        run: python scripts/run_v1.py --district ${{ matrix.district }}
+      - name: GP layer (back-test scores and latest GP movement)
+        run: python scripts/run_gp_layer.py --district ${{ matrix.district }}
       - uses: actions/upload-artifact@v4
         with:
-          name: popnow-v1-outputs-${{ github.run_number }}
-          path: |
-            outputs/v1/
-            outputs/v1_brighton_hove/
+          name: popnow-${{ matrix.district }}-${{ github.run_number }}
+          path: outputs/
           retention-days: 400

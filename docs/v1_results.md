@@ -252,3 +252,54 @@ Health checks: **H2 and H3 fail** (R-hat up to 1.24 and bulk ESS down to 13 for 
 **December 2026 (provisional) [Run]:** about 277,900 household residents (90% range
 276,600 to 279,300), plus 8,500 communal residents held at Census 2021, about 286,400
 in all. ONS's mid-2025 estimate for all usual residents was 284,170.
+
+### 7b. Brighton and Hove rerun with EPC timing (14 Dec 2026, later the same day)
+
+The EPC extract for Brighton and Hove was downloaded under DV's GOV.UK One Login
+(8,764 new homes, see `docs/source_register.md`), and the district was re-run in the
+same set-up as Test Valley: VOA level with EPC timing as the main mode, raw EPC and
+VOA-only as sensitivities. The thresholds are the restated ones above, unchanged.
+
+**Results, 1 year ahead [Run]:**
+
+| Method | All 165 | Established | High-growth | Bias, all |
+|---|---|---|---|---|
+| Frozen figure (best v0) | 1.91% | 1.69% | 4.09% | −0.1% |
+| v1, VOA-only (previous run) | 1.92% | 1.74% | 3.81% | +0.4% |
+| **v1, VOA level + EPC timing** | 1.92% | 1.72% | 3.93% | +0.4% |
+| v1, raw EPC | 1.91% | 1.71% | 3.96% | +0.3% |
+
+| # | Must (restated) | v1 now | Result | Previous run |
+|---|---|---|---|---|
+| T1 | < 1.91% | 1.92% | **FAIL** | FAIL |
+| T2 | ≤ 3.61% | 3.93% | **FAIL** | FAIL |
+| T3 | ≤ 1.78% | 1.72% | PASS | PASS |
+| T4 | ≤ 3.74% | 3.64% | PASS | PASS |
+| T5, T6 | ±2.0%, ±0.5% | +0.5%, +0.4% | PASS | PASS |
+| T7, T8 | 85–97%, ≥ 80% | 94.3%, 91.9% | PASS | PASS |
+| T9 | ≤ 7.0% | 7.9% | **FAIL** | FAIL |
+| T10 | ≤ 20% | 9.1% | PASS | PASS |
+| T11 | ≤ 3.44% | 3.39% | PASS | FAIL |
+
+(T2 is restated from the best v0 high-growth error, which moved slightly because v0
+was re-run on the same truth: 3.61% against 3.60% before.)
+
+Health: **H2 and H3 still fail** (R-hat up to 1.41, bulk ESS down to 8, in 2016, 2017,
+2021 and 2022), and H5 fails. No divergences. The delay estimate still moves around
+(1.5 to 7.8 months across origins, against about 3 in Test Valley).
+
+**What this says [I infer]:**
+1. **EPC timing did not rescue Brighton.** One-year error is unchanged, the 3-year
+   error improves (3.39% against 3.47%, now passing T11), and the sampler problems
+   remain. The earlier guess, that missing EPC timing caused the sampler problems, was
+   wrong or at best incomplete. A likelier cause is that the new-homes signal is small
+   against the noise in a city where little is built and student numbers swing, so
+   `beta`, `gamma` and the delay are not separately identified.
+2. **The GP layer is what helps here** (see `docs/gp_layer.md`): blended with v1 it
+   brings one-year error to 1.67% and passes 10 of the 11 thresholds. Only T9 (interval
+   width) still fails, because the blend keeps v1's interval width.
+
+**December 2026 (provisional) [Run]:** about 277,600 household residents (90% range
+276,200 to 278,900), plus 8,500 communal residents held at Census 2021, about 286,100
+in all. The VOA-only run gave 277,900. The GP layer is not used in this figure.
+

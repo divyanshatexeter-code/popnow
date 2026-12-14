@@ -33,8 +33,8 @@ DISTRICTS = {
         code="E06000043", name="Brighton and Hove", out="outputs/v1_brighton_hove",
         data="data/raw/brighton_hove_lsoa.csv",
         voa="data/raw/voa_ctsop4_1_build_year_brightonhove_2026-03-31.csv",
-        epc=None, wrz=None,
-        modes=("voa_only",), thresholds="restated"),
+        epc="data/samples/epc_newbuild_lsoa_month_brightonhove.csv", wrz=None,
+        modes=("voa_level", "raw_epc", "voa_only"), thresholds="restated"),
 }
 MODE_NAME = {"voa_level": "v1", "raw_epc": "v1_raw_epc", "voa_only": "v1_voa_only"}
 # Nowcast to the current month unless told otherwise (POPNOW_NOWCAST_END=YYYY-MM)

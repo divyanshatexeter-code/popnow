@@ -173,6 +173,30 @@ New-dwelling certificates in the export fall from about 70 a month in late 2021 
 - **Do not use raw export counts as a new-homes series after 2021 until this is resolved.** For the back-test (2016–2025) the timing of new homes by LSOA is still useful, but the level needs scaling. NB1 by quarter or MHCLG net additional dwellings could anchor the district total.
 - An EPC marks when a home is completed, not when people move in, so a completion-to-occupation delay is still needed.
 
+### Brighton and Hove download (14 Dec 2026)
+
+Same route and filters (domestic, Brighton and Hove, September 2008 to November 2026, all
+ratings, no recommendations). 184 MB CSV, 170,752 certificates. 9,203 new-dwelling
+certificates (8,079 "New dwelling", 1,124 "new dwelling"). 9,161 are SAP and 42 RdSAP.
+After de-duplication, **8,764 new homes**, 8,670 of them mapped to 158 of the 165 LSOAs.
+
+Compared with VOA build-year counts (district, by year):
+
+| Year | 2014 | 2016 | 2018 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 |
+|---|---|---|---|---|---|---|---|---|---|
+| EPC export | 326 | 542 | 389 | 394 | 577 | 731 | 1,322 | 1,070 | 506 |
+| VOA build year | 570 | 430 | 500 | 690 | 1,110 | 1,330 | 1,010 | 1,430 | 680 |
+| Ratio | 0.57 | 1.26 | 0.78 | 0.57 | 0.52 | 0.55 | 1.31 | 0.75 | 0.74 |
+
+**I infer**
+
+- Brighton does not show Test Valley's collapse after 2022. Over 2012–2020 the totals
+  agree (EPC 3,528, VOA 3,640), but the LSOA pattern agrees less well than in Test
+  Valley (correlation 0.73 against 0.98). Brighton has many conversions and flats, where
+  the year a home gets an EPC and the year VOA records it can differ.
+- So the "Test Valley export is missing post-2022 certificates" finding is not
+  universal. It may be specific to some developers or schemes. Not resolved.
+
 Sample: `data/samples/epc_newbuild_lsoa_month_testvalley.csv` (count of de-duplicated new homes by LSOA and lodgement month). Address fields are not included, because they come under OS / Royal Mail terms.
 
 ---
