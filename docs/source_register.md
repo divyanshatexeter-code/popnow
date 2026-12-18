@@ -199,6 +199,60 @@ Compared with VOA build-year counts (district, by year):
 
 Sample: `data/samples/epc_newbuild_lsoa_month_testvalley.csv` (count of de-duplicated new homes by LSOA and lodgement month). Address fields are not included, because they come under OS / Royal Mail terms.
 
+### MHCLG answer and the switch to `report_type` 3 (18 Dec 2026)
+
+**Source says** (EPC Register support, MHCLG, reply to query MSD-150662, 18 Dec 2026):
+NB1 "counts the total number of certificates lodged that use the SAP methodology".
+`transaction_type` "is a value submitted to the register by the energy assessor at the
+time of lodgement, and will not necessarily be 'new dwelling' for every SAP certificate".
+SAP assessments are the rows with `report_type` 3 (the data dictionary: "3: Standard
+Assessment Procedure (SAP), used for new homes or conversions"). Even so, the bulk data
+"will not necessarily exactly match the NB1 figures, as our regulations prevent us from
+publishing data for certain EPCs", but MHCLG expects the differences to be much smaller.
+
+**What I did.** Downloaded both districts again (same route; one CSV, 236 MB, 230,449
+certificates, September 2008 to November 2026), kept every certificate with
+`report_type` 3, de-duplicated by UPRN (or address and postcode), kept the first
+lodgement, and mapped postcodes to 2021 LSOAs with postcodes.io. The raw file was then
+deleted. New samples: `data/samples/epc_sap_lsoa_month_testvalley.csv` and
+`..._brightonhove.csv`. Quarterly lodgement counts under each filter (not
+de-duplicated, as NB1 counts lodgements): `data/samples/epc_lodgements_quarterly_by_filter.csv`.
+
+| | Test Valley | Brighton and Hove |
+|---|---|---|
+| SAP certificates (`report_type` 3) | 11,494 | 9,868 |
+| New homes after de-duplication | 11,134 | 9,383 |
+| …of which `transaction_type` is not "new dwelling" | 660 (mostly "marketed sale", 565) | 684 (mostly "none of the above", 442) |
+| Mapped to the district's LSOAs | 11,117 | 9,287 |
+| Previous filter (`transaction_type`), mapped | 10,462 | 8,670 |
+
+**Test Valley against NB1** (lodgements, not de-duplicated) [Run]:
+
+| Year | SAP export | Old filter | NB1 published | SAP ÷ NB1 | Old ÷ NB1 |
+|---|---|---|---|---|---|
+| 2016 | 934 | 933 | 508 | 1.84 | 1.84 |
+| 2019 | 1,037 | 1,023 | 490 | 2.12 | 2.09 |
+| 2020 | 787 | 716 | 498 | 1.58 | 1.44 |
+| 2021 | 921 | 816 | 891 | 1.03 | 0.92 |
+| 2022 | 485 | 387 | 486 | **1.00** | 0.80 |
+| 2023 | 260 | 181 | 223 | **1.17** | 0.81 |
+| 2024 | 333 | 221 | 355 | 0.94 | 0.62 |
+| 2025 | 281 | 232 | 342 | 0.82 | 0.68 |
+| 2026 (Jan–Sep) | 174 | 156 | 314 | 0.55 | 0.50 |
+
+**I infer:**
+- The new filter closes the gap for 2022–2024: those certificates were in the bulk data
+  all along, just not marked "new dwelling" by the assessor.
+- **It does not close it for 2025–2026.** In 2026 the export still holds only about
+  55% of what NB1 counts. MHCLG's explanation (some EPCs cannot be published by
+  regulation) may cover this; I cannot tell from public data. This stays a known
+  weakness; v1 still takes the *number* of new homes from VOA and only the timing from
+  EPCs, and for the latest year it scales EPC by a VOA/EPC ratio, so a growing EPC
+  shortfall would bias the latest months down.
+- Before 2021 the export is about twice NB1 under either filter, so the old difference
+  in how NB1 was compiled before the register moved (September 2021) still stands
+  unexplained. It does not affect v1, which uses EPCs only for timing.
+
 ---
 
 ## 4. Water resource zone (WRZ) boundaries
