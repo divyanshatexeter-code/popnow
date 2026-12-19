@@ -30,7 +30,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-EPC_PATH = "data/samples/epc_newbuild_lsoa_month_testvalley.csv"
+EPC_PATH = "data/samples/epc_sap_lsoa_month_testvalley.csv"
 VOA_PATH = "data/raw/voa_ctsop4_1_build_year_testvalley_2026-03-31.csv"
 DISTRICT = "E07000093"
 FIRST_MONTH = pd.Period("2008-01", "M")
