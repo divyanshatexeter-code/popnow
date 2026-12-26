@@ -1,0 +1,6 @@
+estimate,mean_abs_gap_pct,mean_gap_pct,share_within_1pct
+abpe,0.49,-0.03,87.11
+popnow_from_2023,0.44,-0.21,94.34
+frozen_at_2023,1.04,-0.99,53.14
+popnow_from_2022,1.4,-1.3,33.02
+frozen_at_2022,2.32,-2.31,13.84

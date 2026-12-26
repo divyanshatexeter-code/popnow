@@ -1,0 +1,7 @@
+nation,group,n,mape_pred,mape_frozen,mape_own_trend,bias,coverage90,width90
+England,fast_growing,40685,2.32,2.8,2.63,-0.8,89.29,7.75
+England,other,128090,1.61,1.61,1.73,-0.1,90.97,6.37
+Scotland,fast_growing,5056,3.86,4.68,8.8,-1.51,89.12,12.01
+Scotland,other,24512,2.18,2.16,2.31,-0.14,91.05,8.62
+Wales,fast_growing,1210,2.29,2.54,2.65,-0.83,89.67,7.62
+Wales,other,8375,1.5,1.49,1.62,-0.02,92.12,6.13

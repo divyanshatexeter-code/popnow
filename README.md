@@ -27,6 +27,10 @@ Source: `outputs/v1/` and `outputs/v1_brighton_hove/` (`backtest_scores.csv`, `s
 
 ![Back-test error by method](outputs/v1/fig_v1_backtest.png)
 
+## UK-wide version (new, experimental)
+
+A simpler, faster model now covers **all 46,844 small areas in England, Wales, Scotland and Northern Ireland**. It uses past growth only, without the new-homes and GP layers of the pilot districts. One year ahead its average error is 1.76% in England against 1.87% for a frozen figure; Northern Ireland has too short a history, so it keeps the last official figure. It passes 18 of 25 checks, and its district ranges are too narrow. Results and limits: [docs/uk_model.md](docs/uk_model.md).
+
 ## Why it matters
 
 Water companies, energy networks, councils and NHS planners need to know how many people live in an area *now*. For a water company, population is the bottom half of per capita consumption: if the population figure is too low, each person appears to use too much water. A figure frozen at one year's estimate drifts fast in growing areas. Frozen at 2011, Test Valley's figure would by mid-2025 be **19,000 people (16.3%) below** the ONS estimate, and 25 of its 81 small areas would be more than 10% out (`outputs/frozen_since_2011.csv`).

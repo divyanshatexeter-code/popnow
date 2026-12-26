@@ -1,0 +1,26 @@
+rule,nation,horizon,value,must,result
+U1,England,1,1.763,< 1.867,PASS
+U2,England,2,2.801,< 2.946,PASS
+U3,England,1,91.129,85 to 97,PASS
+U3,England,2,90.041,85 to 97,PASS
+U4,England,1,-0.115,-0.5 to 0.5,PASS
+U5,England,1,80.706,85 to 97,FAIL
+U1,Northern Ireland,1,2.632,< 2.632,FAIL
+U2,Northern Ireland,2,3.691,< 3.691,FAIL
+U3,Northern Ireland,1,88.042,85 to 97,PASS
+U3,Northern Ireland,2,84.563,85 to 97,FAIL
+U4,Northern Ireland,1,-0.128,-0.5 to 0.5,PASS
+U5,Northern Ireland,1,75.758,85 to 97,FAIL
+U1,Scotland,1,2.587,< 2.758,PASS
+U2,Scotland,2,3.937,< 4.201,PASS
+U3,Scotland,1,90.239,85 to 97,PASS
+U3,Scotland,2,89.964,85 to 97,PASS
+U4,Scotland,1,-0.291,-0.5 to 0.5,PASS
+U5,Scotland,1,84.766,85 to 97,FAIL
+U1,Wales,1,1.606,< 1.630,PASS
+U2,Wales,2,2.395,< 2.434,PASS
+U3,Wales,1,92.401,85 to 97,PASS
+U3,Wales,2,92.325,85 to 97,PASS
+U4,Wales,1,-0.167,-0.5 to 0.5,PASS
+U5,Wales,1,81.313,85 to 97,FAIL
+U6,UK,0,1.0,exact,PASS
