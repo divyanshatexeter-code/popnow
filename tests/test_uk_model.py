@@ -42,6 +42,7 @@ def test_short_history_keeps_last_figure(pilots):
     est, dist = uk.forecast(P, info, 2024, 1)
     np.testing.assert_allclose(est.pred[ni], P.loc[ni, 2024])
     assert (est.hi90[ni] > est.lo90[ni]).all()
+    assert dist[["lo90", "hi90"]].notna().all().all()
     assert dist.loc["NI", "last_figure"] and not dist.loc["brighton_hove", "last_figure"]
 
 

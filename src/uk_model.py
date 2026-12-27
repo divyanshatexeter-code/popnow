@@ -109,6 +109,8 @@ def _district_log_errors(P, info, o, h, last_figure, signals=(), lag=0):
         if not last_figure and (d is None or d.origin.nunique() < MIN_TRAIN_ORIGINS):
             continue
         f = all_features(P, info, past, h, signals, lag).dropna()
+        if f.empty:  # nation not published that far back
+            continue
         mu = 0 if last_figure else f[names(f)].to_numpy() @ _coefficients(d, False)
         x = pd.DataFrame({"pred": P.loc[f.index, past] * np.exp(mu), "act": P.loc[f.index, past + h]})
         t = x.groupby(info.district.loc[f.index]).sum()

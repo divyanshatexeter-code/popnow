@@ -29,7 +29,9 @@ Source: `outputs/v1/` and `outputs/v1_brighton_hove/` (`backtest_scores.csv`, `s
 
 ## UK-wide version (new, experimental)
 
-A simpler, faster model now covers **all 46,844 small areas in England, Wales, Scotland and Northern Ireland**. It uses past growth only, without the new-homes and GP layers of the pilot districts. One year ahead its average error is 1.76% in England against 1.87% for a frozen figure; Northern Ireland has too short a history, so it keeps the last official figure. It passes 18 of 25 checks, and its district ranges are too narrow. Results and limits: [docs/uk_model.md](docs/uk_model.md).
+A simpler, faster model now covers **all 46,844 small areas in England, Wales, Scotland and Northern Ireland**. It uses past growth, new homes (England and Wales) and GP registrations (England). One year ahead its average error in England is 1.45%, against 1.87% for a frozen figure; part of that gain is flattered, because ONS uses GP data too. Northern Ireland has too short a history, so it keeps the last official figure. It passes 21 of 25 checks. Results and limits: [docs/uk_model.md](docs/uk_model.md).
+
+Re-run month by month since 2021, it fell behind the fast growth of 2022 to 2023 and then caught up: [docs/hindcast.md](docs/hindcast.md).
 
 ## Why it matters
 

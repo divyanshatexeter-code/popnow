@@ -82,6 +82,7 @@ def main(month):
 
     signals, k = us.standard_signals(P, info)
     A, D = uk.nowcast(P, info[["nation", "district"]], month, signals)
+    assert A[["pred", "lo90", "hi90"]].notna().all().all() and D[["pred", "lo90", "hi90"]].notna().all().all()
     exact = np.isclose(A.groupby("district").pred.sum().reindex(D.index), D.pred, rtol=1e-9).all()
     chk.loc[len(chk)] = ["U6", "UK", 0, float(exact), "exact", "PASS" if exact else "FAIL"]
     chk.round(3).to_csv(f"{OUT}/checks.csv", index=False)

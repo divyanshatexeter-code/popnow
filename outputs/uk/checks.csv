@@ -10,7 +10,7 @@ U2,Northern Ireland,2,3.691,< 3.691,FAIL
 U3,Northern Ireland,1,88.042,85 to 97,PASS
 U3,Northern Ireland,2,84.563,85 to 97,FAIL
 U4,Northern Ireland,1,-0.128,-0.5 to 0.5,PASS
-U5,Northern Ireland,1,33.333,85 to 97,FAIL
+U5,Northern Ireland,1,100.0,85 to 97,FAIL
 U1,Scotland,1,2.587,< 2.758,PASS
 U2,Scotland,2,3.937,< 4.201,PASS
 U3,Scotland,1,90.239,85 to 97,PASS

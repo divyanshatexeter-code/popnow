@@ -12,6 +12,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scripts.run_uk import OUT, load  # noqa: E402
 from src import uk_model as uk  # noqa: E402
+from src import uk_signals as us  # noqa: E402
 
 P, info = load()
 off = P.groupby(info.district).sum()
@@ -38,10 +39,10 @@ print(t.to_string())
 
 g = P[2021] / P[2011] - 1
 group = pd.Series("other", P.index).where(~(g > 0.10), "fast_growing")
-r, _ = uk.backtest(P[g.notna()], info[g.notna()], range(2020, 2025), (1,))
+r, _ = uk.backtest(P, info[["nation", "district"]], range(2020, 2025), (1,), us.standard_signals(P, info)[0])
+r = r[g.reindex(r.index).notna()]
 r["group"] = group.reindex(r.index)
 s = uk.score(r, ("nation", "group")).round(2)
 s.to_csv(f"{OUT}/fast_growing_areas.csv", index=False)
 print(s.to_string())
-r["d"] = r.district
-print(uk.score(r[r.d.isin(["Test Valley", "Brighton and Hove"])], ("district", "horizon")).round(2).to_string())
+print(uk.score(r[r.district.isin(["Test Valley", "Brighton and Hove"])], ("district", "origin")).round(2).to_string())
