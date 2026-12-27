@@ -9,3 +9,5 @@ pytensor==3.4.1
 scipy==1.18.1
 xarray==2026.12.0
 pytest==9.2.0
+# only for scripts/build_multisource_data.py
+python-calamine==0.11.0

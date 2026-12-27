@@ -1,0 +1,17 @@
+horizon,model,error,bias,worst,coverage,width
+1,final,0.4215,-0.1115,23.3697,0.8774,1.5537
+1,final plus new homes,0.4275,-0.117,23.3938,0.8792,1.5583
+1,final without GP,0.4239,-0.1092,23.5723,0.8771,1.5632
+1,final without payroll,0.453,-0.0996,25.0573,0.8639,1.6137
+1,frozen,0.8026,-0.6534,27.7121,,
+1,national growth,0.573,-0.0746,27.1309,,
+1,"official, births, deaths, migration only",0.4624,-0.0949,25.5555,0.8615,1.6364
+1,own trend,0.5518,-0.0233,26.1977,,
+2,final,0.7191,-0.095,35.4655,0.8515,2.4957
+2,final plus new homes,0.7266,-0.1054,35.3274,0.848,2.512
+2,final without GP,0.7242,-0.0892,35.7398,0.8566,2.5612
+2,final without payroll,0.8033,-0.0685,35.8402,0.8352,2.6785
+2,frozen,1.4952,-1.3122,40.1337,,
+2,national growth,1.0166,0.0049,38.9742,,
+2,"official, births, deaths, migration only",0.8367,-0.0538,36.3391,0.8352,2.7859
+2,own trend,0.9937,-0.1541,37.599,,
