@@ -29,8 +29,8 @@
       "metric": "mape",
       "group": "high_growth",
       "horizon": 1,
-      "must": "<= 3.61",
-      "v1": 3.84,
+      "must": "<= 3.6",
+      "v1": 3.82,
       "result": "FAIL"
     },
     {
@@ -48,7 +48,7 @@
       "group": "all",
       "horizon": 1,
       "must": "<= 3.74",
-      "v1": 3.61,
+      "v1": 3.63,
       "result": "PASS"
     },
     {
@@ -57,7 +57,7 @@
       "group": "high_growth",
       "horizon": 1,
       "must": "-2.0 to 2.0",
-      "v1": 0.42,
+      "v1": 0.4,
       "result": "PASS"
     },
     {
@@ -66,7 +66,7 @@
       "group": "all",
       "horizon": 1,
       "must": "-0.5 to 0.5",
-      "v1": 0.39,
+      "v1": 0.4,
       "result": "PASS"
     },
     {
@@ -75,7 +75,7 @@
       "group": "all",
       "horizon": 1,
       "must": "85.0 to 97.0",
-      "v1": 92.46,
+      "v1": 92.39,
       "result": "PASS"
     },
     {
@@ -93,7 +93,7 @@
       "group": "all",
       "horizon": 1,
       "must": "<= 7.0",
-      "v1": 7.42,
+      "v1": 7.41,
       "result": "FAIL"
     },
     {
@@ -102,7 +102,7 @@
       "group": "high_growth",
       "horizon": 1,
       "must": "<= 20.0",
-      "v1": 8.66,
+      "v1": 8.57,
       "result": "PASS"
     },
     {
@@ -111,7 +111,7 @@
       "group": "all",
       "horizon": 3,
       "must": "<= 3.44",
-      "v1": 3.37,
+      "v1": 3.38,
       "result": "PASS"
     }
   ],
@@ -119,32 +119,32 @@
   "prior_predictive": {
     "beta_share_1_to_4": 0.992,
     "beta_first_year_mean": 1.3265383044088026,
-    "change_share_m15_p40": 0.9950305361305362,
-    "change_pct_p01": -9.200206107009887,
-    "change_pct_p99": 13.339932499008167
+    "change_share_m15_p40": 0.995030303030303,
+    "change_pct_p01": -9.198510562001214,
+    "change_pct_p99": 13.299863997804412
   },
   "nowcast_fit_health": {
-    "max_rhat": 1.008516712163848,
-    "min_ess_bulk": 1225.8046722535162,
-    "min_ess_tail": 1836.943802310355,
+    "max_rhat": 1.0052558208520517,
+    "min_ess_bulk": 1144.8053358040256,
+    "min_ess_tail": 1987.3714260602962,
     "divergences": 0
   },
   "health_all_pass": {
     "H2_rhat": true,
     "H3_ess": true,
-    "H4_divergences": true,
+    "H4_divergences": false,
     "H5_ppc": false
   },
   "nowcast": {
     "month": "2026-12",
-    "household_central": 277596.99639205955,
-    "household_median": 277583.683663333,
-    "household_lo90": 276378.65813870716,
-    "household_hi90": 278883.25713283155,
+    "household_central": 277628.820898823,
+    "household_median": 277618.1059628451,
+    "household_lo90": 276363.6143540587,
+    "household_hi90": 278904.33829659066,
     "communal_held_at_census": 8500.0,
-    "total_central": 286096.99639205955,
+    "total_central": 286128.820898823,
     "voa_last_year": 2025,
     "epc_last_month": "2026-11",
-    "scale_recent": 1.3388324873096447
+    "scale_recent": 1.2680288461538463
   }
 }

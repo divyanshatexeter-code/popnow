@@ -33,10 +33,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 DISTRICTS = {
     "test_valley": dict(name="Test Valley", out="v1", data="data/raw/test_valley_lsoa.csv",
-                        epc="data/samples/epc_newbuild_lsoa_month_testvalley.csv"),
+                        epc="data/samples/epc_sap_lsoa_month_testvalley.csv"),
     "brighton_hove": dict(name="Brighton and Hove", out="v1_brighton_hove",
                           data="data/raw/brighton_hove_lsoa.csv",
-                          epc="data/samples/epc_newbuild_lsoa_month_brightonhove.csv"),
+                          epc="data/samples/epc_sap_lsoa_month_brightonhove.csv"),
 }
 REVISION_FLAG_PCT = 0.5  # specification M2
 

@@ -415,3 +415,49 @@ range 133,700 to 135,800); Brighton and Hove about 277,600 (276,400 to 278,900).
 GP-adjusted candidates: 134,600 and 275,900. GP blend back-test: 1.46% (11 of 11) and
 1.67% (10 of 11).
 
+## 10. New-home certificates filtered on `report_type` 3 (18–19 Dec 2026)
+
+**Why.** MHCLG's EPC Register support answered our query (MSD-150662, 18 Dec 2026): the
+published new-dwelling count (NB1) includes every certificate made with the SAP method,
+and the `transaction_type` field we filtered on is typed in by the assessor and often
+not "new dwelling". They advised counting rows with `report_type` 3. Both districts were
+downloaded again and filtered that way (details and the NB1 comparison:
+`docs/source_register.md`, section 3). Model, priors and thresholds unchanged.
+
+**Effect on the input [Run]:** Test Valley 11,117 new homes mapped to LSOAs (was 10,462,
++6%); Brighton and Hove 9,287 (was 8,670, +7%). Most of the extra homes are from 2020 to
+2024. Against NB1, Test Valley's export now matches for 2022–2023 but is still short for
+2025 (82%) and 2026 (55%).
+
+**Results [Run]:**
+
+| | Test Valley before → after | Brighton and Hove before → after |
+|---|---|---|
+| Error, all, 1 year | 1.68% → **1.66%** | 1.90% → 1.90% |
+| Error, high-growth, 1 year | 2.95% → **2.86%** | 3.84% → 3.82% (T2 fails, ≤ 3.60%) |
+| Error, all, 3 years | 3.30% → 3.27% | 3.37% → 3.38% |
+| Median 90% width | 6.40% → 6.42% | 7.42% → 7.41% (T9 fails) |
+| Thresholds passed | 11 of 11 | 9 of 11 |
+| H2, H3 (sampler) | pass | pass |
+| H4 divergences | pass → **fail** (1, origin 2016) | pass → **fail** (2, origin 2016) |
+| H5 in-sample coverage | fails at 2016 (98.8%) | fails at 2017 (97.6%; 2019 now passes) |
+| GP blend, 1 year | 1.46% → 1.45% (11 of 11) | 1.67% → 1.67% (10 of 11) |
+
+December 2026 (provisional): Test Valley about 134,700 household residents (90% range
+133,600 to 135,800); Brighton and Hove about 277,600 (276,400 to 278,900). Both moved by
+fewer than 50 people.
+
+**What this says [I infer]:**
+1. The better filter helps a little where homes are built (high-growth error down 0.09
+   points in Test Valley) and changes nothing in Brighton. That is expected: v1 takes the
+   number of new homes from VOA and only the timing from certificates, so extra
+   certificates mostly sharpen timing.
+2. The 2025–2026 shortfall against NB1 remains. For the latest year v1 scales
+   certificates by a VOA/certificate ratio from the two previous years (now 0.90 in Test
+   Valley, was 1.21), so if the shortfall keeps growing, the newest months could still be
+   slightly low.
+3. H4 and H5 each failed at one origin, with one or two divergent transitions or one
+   LSOA over the coverage limit, and which origin fails moved with a 6% change in input.
+   These checks sit on a knife edge; I did not re-run with other seeds to make them pass,
+   because that would be choosing results. v1 stays a candidate under the strict H5 rule.
+

@@ -26,14 +26,14 @@ DISTRICTS = {
         code="E07000093", name="Test Valley", out="outputs/v1",
         data="data/raw/test_valley_lsoa.csv",
         voa="data/raw/voa_ctsop4_1_build_year_testvalley_2026-03-31.csv",
-        epc="data/samples/epc_newbuild_lsoa_month_testvalley.csv",
+        epc="data/samples/epc_sap_lsoa_month_testvalley.csv",
         wrz="data/samples/lsoa_wrz_area_share_testvalley.csv",
         modes=("voa_level", "raw_epc", "voa_only"), thresholds="spec"),
     "brighton_hove": dict(
         code="E06000043", name="Brighton and Hove", out="outputs/v1_brighton_hove",
         data="data/raw/brighton_hove_lsoa.csv",
         voa="data/raw/voa_ctsop4_1_build_year_brightonhove_2026-03-31.csv",
-        epc="data/samples/epc_newbuild_lsoa_month_brightonhove.csv", wrz=None,
+        epc="data/samples/epc_sap_lsoa_month_brightonhove.csv", wrz=None,
         modes=("voa_level", "raw_epc", "voa_only"), thresholds="restated"),
 }
 MODE_NAME = {"voa_level": "v1", "raw_epc": "v1_raw_epc", "voa_only": "v1_voa_only"}

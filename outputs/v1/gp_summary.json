@@ -1,12 +1,12 @@
 {
   "district": "Test Valley",
   "mape_all": {
-    "v1_h1": 1.683,
-    "v1_h3": 3.298,
+    "v1_h1": 1.656,
+    "v1_h3": 3.271,
     "gp_ratio_h1": 1.462,
     "gp_ratio_h3": 2.554,
-    "v1_gp_h1": 1.456,
-    "v1_gp_h3": 3.155
+    "v1_gp_h1": 1.449,
+    "v1_gp_h3": 3.153
   },
   "thresholds_v1_gp_pass": 11,
   "thresholds_v1_pass": 11,
@@ -25,11 +25,11 @@
       "established": 0.5,
       "high_growth": 0.65
     },
-    "v1_household": 134670,
-    "v1_gp_household_corrected": 134600,
-    "v1_gp_household_raw_gp": 134377,
-    "v1_gp_lo90": 133586,
-    "v1_gp_hi90": 135685,
+    "v1_household": 134657,
+    "v1_gp_household_corrected": 134582,
+    "v1_gp_household_raw_gp": 134359,
+    "v1_gp_lo90": 133488,
+    "v1_gp_hi90": 135714,
     "note": "range is v1's range moved by the GP adjustment, not re-estimated"
   }
 }

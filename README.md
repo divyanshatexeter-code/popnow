@@ -14,8 +14,8 @@ Tested on 2016 to 2025: each year the model only sees data available at the time
 |---|---|---|
 | A figure frozen at last year's estimate | 2.30% | **1.91%** |
 | Best simple method | 2.06% (each area's own trend) | 1.91% (frozen figure) |
-| **popnow v1.1 (adds new homes)** | **1.68%** | 1.90% |
-| v1.1 + GP registrations (candidate, see below) | 1.46% | 1.67% |
+| **popnow v1.1 (adds new homes)** | **1.66%** | 1.90% |
+| v1.1 + GP registrations (candidate, see below) | 1.45% | 1.67% |
 | v1.1 passes the pass/fail tests set before fitting | 11 of 11 | 9 of 11 |
 
 Source: `outputs/v1/` and `outputs/v1_brighton_hove/` (`backtest_scores.csv`, `summary.json`, `gp_summary.json`), run 14 Dec 2026. Pass/fail rules: [docs/specification.md](docs/specification.md).
@@ -40,7 +40,7 @@ Each month, for each small area (an LSOA, typically 1,000 to 3,000 people):
 > people living in homes this month = last month's figure, plus the area's background trend, plus residents of homes finished recently, plus a range for what the model cannot know
 
 - **Start point:** the latest ONS small-area estimate (30 June 2025). People in care homes, halls and other communal establishments are kept separate, at their Census 2021 count.
-- **New homes:** when each new home was finished comes from energy performance certificates for new dwellings (MHCLG, by month). How many were built comes from council tax records by build year (VOA). The model learns that a new home adds about 1.1 residents in its first year and keeps filling for several years, with a delay of about 3 months from certificate to residents counted (Test Valley, `docs/v1_results.md`).
+- **New homes:** when each new home was finished comes from energy performance certificates made with the method used for new homes and conversions (SAP; MHCLG, by month). How many were built comes from council tax records by build year (VOA). The model learns that a new home adds about 1.1 residents in its first year and keeps filling for several years, with a delay of about 3 months from certificate to residents counted (Test Valley, `docs/v1_results.md`).
 - **Uncertainty:** a Bayesian model (PyMC) that shares information across areas but lets each area keep its own trend. Every figure comes with a 90% range, and the last 5 months are marked provisional.
 - **Discipline:** the pass/fail thresholds were written down before the model was fitted, and every later change to them is logged in [docs/specification.md](docs/specification.md).
 
@@ -49,7 +49,7 @@ Each month, for each small area (an LSOA, typically 1,000 to 3,000 people):
 - **High-growth areas three years ahead.** v1 undercounts Test Valley's 19 fastest-growing areas by about 5% on average three years out (bias −5.4%, error 7.0%). That is far better than a frozen figure (15.1%) but still large (`outputs/v1/backtest_scores.csv`).
 - **v1 is not yet the default model.** Version 1.1 (14 Dec 2026) fixed the starting assumptions that allowed implausibly fast growth, and narrowed the ranges. A later fix (same day) made the model's fitting settle reliably in both districts. One technical check still narrowly fails in each district: in 1 of 9 test years the ranges are slightly too wide on the data the model was fitted to. That check is kept strict. In Brighton and Hove v1.1 also fails 2 of 11 thresholds (high-growth areas and range width), and it beats a frozen figure only by a hair (1.90% against 1.91%).
 - **GP registrations look better than they are.** ONS builds its own small-area estimates partly from GP registration data, so testing GP against ONS flatters it. And the NHS cleaned GP lists in 2026: in Brighton and Hove registrations fell by 2.7% in a year (323,900 in July 2025 to 315,200 in July 2026, NHS England Digital), which would wrongly show the city shrinking. Since v1.1 the clean-up is modelled as a one-off step tied to each area's 2025 over-count; this removes most of the false fall, but it can only be checked against the ONS mid-2026 figures due in 2027. A GP-adjusted estimate is produced as a candidate, not used in the headline figures ([docs/gp_layer.md](docs/gp_layer.md)).
-- **New-build certificate data has a gap.** For Test Valley, the bulk download holds fewer new-build certificates since 2022 than MHCLG's own published counts (about half in 2026). Brighton and Hove does not show this. v1 takes counts from council tax records and only the timing from certificates, and the question is open with MHCLG ([docs/source_register.md](docs/source_register.md), section 3).
+- **New-build certificate data has a gap.** I asked MHCLG why the bulk download held fewer new-build certificates than its own published counts. Their answer (December 2026): the "new dwelling" label is typed in by the assessor and is often missing, so popnow now counts every certificate made with the new-homes method (SAP). That closes the gap for 2022 to 2024 in Test Valley, but in 2026 the download still holds only about 55% of the published count, because some certificates cannot be published by law. v1 takes counts from council tax records and only the timing from certificates ([docs/source_register.md](docs/source_register.md), section 3).
 - **Students.** In Brighton and Hove, ONS estimates for areas with student halls swing by over 1,000 people between years. Holding communal residents at the Census count pushes those swings into the household figure.
 - **Water resource zones** are approximated by whole small areas (Environment Agency boundaries, Test Valley only). They show the method, not figures for a water resources plan.
 - **Inputs are refreshed by hand.** The model re-runs itself monthly, but new certificate and GP files still need downloading (some need a GOV.UK login).
@@ -58,7 +58,7 @@ Each month, for each small area (an LSOA, typically 1,000 to 3,000 people):
 
 | End of December 2026 | Household residents | 90% range | Plus communal (Census 2021) |
 |---|---|---|---|
-| Test Valley | about 134,700 | 133,700 to 135,800 | 1,632 |
+| Test Valley | about 134,700 | 133,600 to 135,800 | 1,632 |
 | Brighton and Hove | about 277,600 | 276,400 to 278,900 | 8,500 |
 
 Source: `outputs/v1/monthly_nowcast_district.csv` and `outputs/v1_brighton_hove/monthly_nowcast_district.csv`, run 14 Dec 2026. December has no new-home records yet, so it is filled from the previous 12 months. Brighton and Hove's figure comes from a model that fails some of its tests (above).
@@ -97,7 +97,7 @@ GitHub Actions runs the tests on every pull request and the full model plus the 
 
 - ONS Census 2021 via Nomis: TS044 accommodation type (NM_2062_1), TS017 household size (NM_2037_1), TS001 residents by type (NM_2021_1)
 - ONS small-area population estimates, 2021 LSOAs (NM_2014_1), mid-2011 to mid-2025
-- MHCLG energy performance certificates for new dwellings, by LSOA and month, 2008 to November 2026 (`data/samples/`)
+- MHCLG energy performance certificates for new homes and conversions (SAP, `report_type` 3), by LSOA and month, 2008 to November 2026 (`data/samples/`)
 - VOA council tax stock of properties 2026, table CTSOP 4.1, by build year and LSOA (`data/raw/`)
 - NHS England Digital, Patients Registered at a GP Practice, LSOA files, April and July 2016 to 2026 (`data/raw/`)
 - Environment Agency water resource zone boundaries (Open Government Licence)

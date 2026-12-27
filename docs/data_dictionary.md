@@ -153,6 +153,19 @@ Same layout as the Test Valley file (`lsoa21cd`, `month`, `new_dwelling_epcs`). 
 8,670 mapped to 158 LSOAs by postcode (postcodes.io, ONS Postcode Directory). 94 had
 postcodes that did not match (terminated or mistyped). No address fields are kept.
 
+### `data/samples/epc_sap_lsoa_month_testvalley.csv` and `..._brightonhove.csv` (used by v1 from 18 Dec 2026)
+Same layout (`lsoa21cd`, `month`, `new_dwelling_epcs`), but the certificates are those
+with `report_type` 3 (SAP: new homes or conversions), as MHCLG advised on 18 Dec 2026,
+instead of `transaction_type` "new dwelling". De-duplicated by UPRN (or address and
+postcode), first lodgement kept, mapped by postcode (postcodes.io). Test Valley 11,117
+homes in 71 LSOAs; Brighton and Hove 9,287 in 157 LSOAs. The `epc_newbuild_*` files
+(old filter) are kept for comparison. See `docs/source_register.md` section 3.
+
+### `data/samples/epc_lodgements_quarterly_by_filter.csv`
+EPC lodgements (not de-duplicated) by `local_authority`, `quarter` (YYYY/Q) and
+`measure`: `sap` (`report_type` 3), `tt_new` (`transaction_type` "new dwelling", any
+case), `sap_not_tt` (SAP but not marked new dwelling). For comparison with MHCLG NB1.
+
 ### `data/raw/gp_lsoa_apr_jul_2016_2026.csv`
 NHS England Digital GP registrations by LSOA, summed over practices, for the April and
 July releases 2016–2026. Columns: `lsoa_code` (as published: 2011 LSOAs to April 2024,

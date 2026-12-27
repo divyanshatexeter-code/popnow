@@ -1,0 +1,402 @@
+local_authority,quarter,measure,lodgements
+Brighton and Hove,2008/4,sap,74
+Brighton and Hove,2008/4,sap_not_tt,7
+Brighton and Hove,2008/4,tt_new,67
+Brighton and Hove,2009/1,sap,172
+Brighton and Hove,2009/1,tt_new,172
+Brighton and Hove,2009/2,sap,42
+Brighton and Hove,2009/2,tt_new,42
+Brighton and Hove,2009/3,sap,199
+Brighton and Hove,2009/3,tt_new,199
+Brighton and Hove,2009/4,sap,88
+Brighton and Hove,2009/4,tt_new,88
+Brighton and Hove,2010/1,sap,26
+Brighton and Hove,2010/1,sap_not_tt,2
+Brighton and Hove,2010/1,tt_new,24
+Brighton and Hove,2010/2,sap,57
+Brighton and Hove,2010/2,sap_not_tt,2
+Brighton and Hove,2010/2,tt_new,55
+Brighton and Hove,2010/3,sap,60
+Brighton and Hove,2010/3,sap_not_tt,3
+Brighton and Hove,2010/3,tt_new,57
+Brighton and Hove,2010/4,sap,23
+Brighton and Hove,2010/4,sap_not_tt,11
+Brighton and Hove,2010/4,tt_new,12
+Brighton and Hove,2011/1,sap,31
+Brighton and Hove,2011/1,sap_not_tt,14
+Brighton and Hove,2011/1,tt_new,17
+Brighton and Hove,2011/2,sap,43
+Brighton and Hove,2011/2,sap_not_tt,18
+Brighton and Hove,2011/2,tt_new,25
+Brighton and Hove,2011/3,sap,39
+Brighton and Hove,2011/3,tt_new,39
+Brighton and Hove,2011/4,sap,115
+Brighton and Hove,2011/4,tt_new,115
+Brighton and Hove,2012/1,sap,112
+Brighton and Hove,2012/1,sap_not_tt,3
+Brighton and Hove,2012/1,tt_new,109
+Brighton and Hove,2012/2,sap,46
+Brighton and Hove,2012/2,sap_not_tt,6
+Brighton and Hove,2012/2,tt_new,40
+Brighton and Hove,2012/3,sap,65
+Brighton and Hove,2012/3,sap_not_tt,2
+Brighton and Hove,2012/3,tt_new,78
+Brighton and Hove,2012/4,sap,61
+Brighton and Hove,2012/4,sap_not_tt,1
+Brighton and Hove,2012/4,tt_new,68
+Brighton and Hove,2013/1,sap,98
+Brighton and Hove,2013/1,sap_not_tt,42
+Brighton and Hove,2013/1,tt_new,64
+Brighton and Hove,2013/2,sap,34
+Brighton and Hove,2013/2,sap_not_tt,2
+Brighton and Hove,2013/2,tt_new,37
+Brighton and Hove,2013/3,sap,53
+Brighton and Hove,2013/3,sap_not_tt,4
+Brighton and Hove,2013/3,tt_new,49
+Brighton and Hove,2013/4,sap,218
+Brighton and Hove,2013/4,sap_not_tt,10
+Brighton and Hove,2013/4,tt_new,210
+Brighton and Hove,2014/1,sap,91
+Brighton and Hove,2014/1,tt_new,94
+Brighton and Hove,2014/2,sap,54
+Brighton and Hove,2014/2,sap_not_tt,2
+Brighton and Hove,2014/2,tt_new,53
+Brighton and Hove,2014/3,sap,127
+Brighton and Hove,2014/3,tt_new,127
+Brighton and Hove,2014/4,sap,69
+Brighton and Hove,2014/4,tt_new,69
+Brighton and Hove,2015/1,sap,186
+Brighton and Hove,2015/1,tt_new,186
+Brighton and Hove,2015/2,sap,206
+Brighton and Hove,2015/2,tt_new,206
+Brighton and Hove,2015/3,sap,119
+Brighton and Hove,2015/3,sap_not_tt,5
+Brighton and Hove,2015/3,tt_new,114
+Brighton and Hove,2015/4,sap,71
+Brighton and Hove,2015/4,sap_not_tt,2
+Brighton and Hove,2015/4,tt_new,69
+Brighton and Hove,2016/1,sap,139
+Brighton and Hove,2016/1,sap_not_tt,10
+Brighton and Hove,2016/1,tt_new,129
+Brighton and Hove,2016/2,sap,136
+Brighton and Hove,2016/2,sap_not_tt,10
+Brighton and Hove,2016/2,tt_new,126
+Brighton and Hove,2016/3,sap,286
+Brighton and Hove,2016/3,sap_not_tt,31
+Brighton and Hove,2016/3,tt_new,255
+Brighton and Hove,2016/4,sap,50
+Brighton and Hove,2016/4,sap_not_tt,1
+Brighton and Hove,2016/4,tt_new,49
+Brighton and Hove,2017/1,sap,82
+Brighton and Hove,2017/1,sap_not_tt,7
+Brighton and Hove,2017/1,tt_new,75
+Brighton and Hove,2017/2,sap,73
+Brighton and Hove,2017/2,sap_not_tt,1
+Brighton and Hove,2017/2,tt_new,72
+Brighton and Hove,2017/3,sap,87
+Brighton and Hove,2017/3,sap_not_tt,7
+Brighton and Hove,2017/3,tt_new,80
+Brighton and Hove,2017/4,sap,170
+Brighton and Hove,2017/4,tt_new,170
+Brighton and Hove,2018/1,sap,102
+Brighton and Hove,2018/1,sap_not_tt,1
+Brighton and Hove,2018/1,tt_new,101
+Brighton and Hove,2018/2,sap,66
+Brighton and Hove,2018/2,sap_not_tt,2
+Brighton and Hove,2018/2,tt_new,64
+Brighton and Hove,2018/3,sap,145
+Brighton and Hove,2018/3,sap_not_tt,1
+Brighton and Hove,2018/3,tt_new,144
+Brighton and Hove,2018/4,sap,123
+Brighton and Hove,2018/4,sap_not_tt,1
+Brighton and Hove,2018/4,tt_new,122
+Brighton and Hove,2019/1,sap,91
+Brighton and Hove,2019/1,sap_not_tt,4
+Brighton and Hove,2019/1,tt_new,87
+Brighton and Hove,2019/2,sap,72
+Brighton and Hove,2019/2,sap_not_tt,5
+Brighton and Hove,2019/2,tt_new,67
+Brighton and Hove,2019/3,sap,76
+Brighton and Hove,2019/3,sap_not_tt,5
+Brighton and Hove,2019/3,tt_new,71
+Brighton and Hove,2019/4,sap,116
+Brighton and Hove,2019/4,sap_not_tt,6
+Brighton and Hove,2019/4,tt_new,110
+Brighton and Hove,2020/1,sap,86
+Brighton and Hove,2020/1,tt_new,86
+Brighton and Hove,2020/2,sap,42
+Brighton and Hove,2020/2,sap_not_tt,2
+Brighton and Hove,2020/2,tt_new,40
+Brighton and Hove,2020/3,sap,220
+Brighton and Hove,2020/3,sap_not_tt,34
+Brighton and Hove,2020/3,tt_new,186
+Brighton and Hove,2020/4,sap,93
+Brighton and Hove,2020/4,sap_not_tt,7
+Brighton and Hove,2020/4,tt_new,86
+Brighton and Hove,2021/1,sap,131
+Brighton and Hove,2021/1,sap_not_tt,7
+Brighton and Hove,2021/1,tt_new,124
+Brighton and Hove,2021/2,sap,266
+Brighton and Hove,2021/2,sap_not_tt,10
+Brighton and Hove,2021/2,tt_new,256
+Brighton and Hove,2021/3,sap,149
+Brighton and Hove,2021/3,sap_not_tt,8
+Brighton and Hove,2021/3,tt_new,141
+Brighton and Hove,2021/4,sap,73
+Brighton and Hove,2021/4,sap_not_tt,7
+Brighton and Hove,2021/4,tt_new,66
+Brighton and Hove,2022/1,sap,197
+Brighton and Hove,2022/1,sap_not_tt,21
+Brighton and Hove,2022/1,tt_new,176
+Brighton and Hove,2022/2,sap,75
+Brighton and Hove,2022/2,sap_not_tt,12
+Brighton and Hove,2022/2,tt_new,63
+Brighton and Hove,2022/3,sap,637
+Brighton and Hove,2022/3,sap_not_tt,193
+Brighton and Hove,2022/3,tt_new,444
+Brighton and Hove,2022/4,sap,77
+Brighton and Hove,2022/4,sap_not_tt,13
+Brighton and Hove,2022/4,tt_new,64
+Brighton and Hove,2023/1,sap,351
+Brighton and Hove,2023/1,sap_not_tt,9
+Brighton and Hove,2023/1,tt_new,342
+Brighton and Hove,2023/2,sap,301
+Brighton and Hove,2023/2,sap_not_tt,12
+Brighton and Hove,2023/2,tt_new,289
+Brighton and Hove,2023/3,sap,178
+Brighton and Hove,2023/3,sap_not_tt,10
+Brighton and Hove,2023/3,tt_new,168
+Brighton and Hove,2023/4,sap,582
+Brighton and Hove,2023/4,sap_not_tt,10
+Brighton and Hove,2023/4,tt_new,572
+Brighton and Hove,2024/1,sap,360
+Brighton and Hove,2024/1,sap_not_tt,6
+Brighton and Hove,2024/1,tt_new,354
+Brighton and Hove,2024/2,sap,225
+Brighton and Hove,2024/2,sap_not_tt,7
+Brighton and Hove,2024/2,tt_new,218
+Brighton and Hove,2024/3,sap,476
+Brighton and Hove,2024/3,sap_not_tt,7
+Brighton and Hove,2024/3,tt_new,469
+Brighton and Hove,2024/4,sap,136
+Brighton and Hove,2024/4,sap_not_tt,5
+Brighton and Hove,2024/4,tt_new,131
+Brighton and Hove,2025/1,sap,142
+Brighton and Hove,2025/1,sap_not_tt,6
+Brighton and Hove,2025/1,tt_new,136
+Brighton and Hove,2025/2,sap,153
+Brighton and Hove,2025/2,tt_new,153
+Brighton and Hove,2025/3,sap,196
+Brighton and Hove,2025/3,sap_not_tt,2
+Brighton and Hove,2025/3,tt_new,194
+Brighton and Hove,2025/4,sap,172
+Brighton and Hove,2025/4,sap_not_tt,55
+Brighton and Hove,2025/4,tt_new,117
+Brighton and Hove,2026/1,sap,65
+Brighton and Hove,2026/1,sap_not_tt,26
+Brighton and Hove,2026/1,tt_new,39
+Brighton and Hove,2026/2,sap,41
+Brighton and Hove,2026/2,sap_not_tt,5
+Brighton and Hove,2026/2,tt_new,36
+Brighton and Hove,2026/3,sap,31
+Brighton and Hove,2026/3,sap_not_tt,2
+Brighton and Hove,2026/3,tt_new,29
+Brighton and Hove,2026/4,sap,20
+Brighton and Hove,2026/4,sap_not_tt,3
+Brighton and Hove,2026/4,tt_new,17
+Test Valley,2008/3,sap,1
+Test Valley,2008/3,sap_not_tt,1
+Test Valley,2008/4,sap,56
+Test Valley,2008/4,sap_not_tt,26
+Test Valley,2008/4,tt_new,30
+Test Valley,2009/1,sap,74
+Test Valley,2009/1,tt_new,74
+Test Valley,2009/2,sap,178
+Test Valley,2009/2,tt_new,178
+Test Valley,2009/3,sap,78
+Test Valley,2009/3,tt_new,78
+Test Valley,2009/4,sap,107
+Test Valley,2009/4,tt_new,107
+Test Valley,2010/1,sap,51
+Test Valley,2010/1,tt_new,51
+Test Valley,2010/2,sap,133
+Test Valley,2010/2,tt_new,133
+Test Valley,2010/3,sap,177
+Test Valley,2010/3,tt_new,177
+Test Valley,2010/4,sap,87
+Test Valley,2010/4,tt_new,87
+Test Valley,2011/1,sap,76
+Test Valley,2011/1,tt_new,76
+Test Valley,2011/2,sap,115
+Test Valley,2011/2,sap_not_tt,3
+Test Valley,2011/2,tt_new,112
+Test Valley,2011/3,sap,54
+Test Valley,2011/3,sap_not_tt,2
+Test Valley,2011/3,tt_new,52
+Test Valley,2011/4,sap,208
+Test Valley,2011/4,sap_not_tt,5
+Test Valley,2011/4,tt_new,203
+Test Valley,2012/1,sap,192
+Test Valley,2012/1,sap_not_tt,1
+Test Valley,2012/1,tt_new,191
+Test Valley,2012/2,sap,241
+Test Valley,2012/2,tt_new,241
+Test Valley,2012/3,sap,125
+Test Valley,2012/3,sap_not_tt,1
+Test Valley,2012/3,tt_new,125
+Test Valley,2012/4,sap,200
+Test Valley,2012/4,sap_not_tt,39
+Test Valley,2012/4,tt_new,161
+Test Valley,2013/1,sap,101
+Test Valley,2013/1,sap_not_tt,18
+Test Valley,2013/1,tt_new,85
+Test Valley,2013/2,sap,186
+Test Valley,2013/2,sap_not_tt,19
+Test Valley,2013/2,tt_new,168
+Test Valley,2013/3,sap,124
+Test Valley,2013/3,sap_not_tt,3
+Test Valley,2013/3,tt_new,121
+Test Valley,2013/4,sap,174
+Test Valley,2013/4,sap_not_tt,6
+Test Valley,2013/4,tt_new,168
+Test Valley,2014/1,sap,132
+Test Valley,2014/1,sap_not_tt,7
+Test Valley,2014/1,tt_new,126
+Test Valley,2014/2,sap,251
+Test Valley,2014/2,tt_new,251
+Test Valley,2014/3,sap,186
+Test Valley,2014/3,tt_new,186
+Test Valley,2014/4,sap,293
+Test Valley,2014/4,tt_new,293
+Test Valley,2015/1,sap,174
+Test Valley,2015/1,tt_new,174
+Test Valley,2015/2,sap,276
+Test Valley,2015/2,tt_new,276
+Test Valley,2015/3,sap,186
+Test Valley,2015/3,tt_new,186
+Test Valley,2015/4,sap,310
+Test Valley,2015/4,tt_new,310
+Test Valley,2016/1,sap,181
+Test Valley,2016/1,sap_not_tt,1
+Test Valley,2016/1,tt_new,180
+Test Valley,2016/2,sap,236
+Test Valley,2016/2,tt_new,236
+Test Valley,2016/3,sap,208
+Test Valley,2016/3,tt_new,208
+Test Valley,2016/4,sap,309
+Test Valley,2016/4,tt_new,309
+Test Valley,2017/1,sap,199
+Test Valley,2017/1,tt_new,199
+Test Valley,2017/2,sap,258
+Test Valley,2017/2,sap_not_tt,1
+Test Valley,2017/2,tt_new,257
+Test Valley,2017/3,sap,173
+Test Valley,2017/3,sap_not_tt,3
+Test Valley,2017/3,tt_new,170
+Test Valley,2017/4,sap,209
+Test Valley,2017/4,sap_not_tt,1
+Test Valley,2017/4,tt_new,208
+Test Valley,2018/1,sap,171
+Test Valley,2018/1,tt_new,171
+Test Valley,2018/2,sap,273
+Test Valley,2018/2,tt_new,273
+Test Valley,2018/3,sap,157
+Test Valley,2018/3,sap_not_tt,1
+Test Valley,2018/3,tt_new,156
+Test Valley,2018/4,sap,262
+Test Valley,2018/4,tt_new,262
+Test Valley,2019/1,sap,222
+Test Valley,2019/1,sap_not_tt,1
+Test Valley,2019/1,tt_new,221
+Test Valley,2019/2,sap,259
+Test Valley,2019/2,sap_not_tt,4
+Test Valley,2019/2,tt_new,255
+Test Valley,2019/3,sap,211
+Test Valley,2019/3,sap_not_tt,1
+Test Valley,2019/3,tt_new,210
+Test Valley,2019/4,sap,345
+Test Valley,2019/4,sap_not_tt,8
+Test Valley,2019/4,tt_new,337
+Test Valley,2020/1,sap,156
+Test Valley,2020/1,tt_new,156
+Test Valley,2020/2,sap,99
+Test Valley,2020/2,sap_not_tt,9
+Test Valley,2020/2,tt_new,90
+Test Valley,2020/3,sap,267
+Test Valley,2020/3,sap_not_tt,19
+Test Valley,2020/3,tt_new,248
+Test Valley,2020/4,sap,265
+Test Valley,2020/4,sap_not_tt,43
+Test Valley,2020/4,tt_new,222
+Test Valley,2021/1,sap,228
+Test Valley,2021/1,sap_not_tt,24
+Test Valley,2021/1,tt_new,204
+Test Valley,2021/2,sap,213
+Test Valley,2021/2,sap_not_tt,39
+Test Valley,2021/2,tt_new,174
+Test Valley,2021/3,sap,247
+Test Valley,2021/3,sap_not_tt,20
+Test Valley,2021/3,tt_new,227
+Test Valley,2021/4,sap,233
+Test Valley,2021/4,sap_not_tt,22
+Test Valley,2021/4,tt_new,211
+Test Valley,2022/1,sap,185
+Test Valley,2022/1,sap_not_tt,20
+Test Valley,2022/1,tt_new,165
+Test Valley,2022/2,sap,111
+Test Valley,2022/2,sap_not_tt,23
+Test Valley,2022/2,tt_new,88
+Test Valley,2022/3,sap,101
+Test Valley,2022/3,sap_not_tt,30
+Test Valley,2022/3,tt_new,71
+Test Valley,2022/4,sap,88
+Test Valley,2022/4,sap_not_tt,25
+Test Valley,2022/4,tt_new,63
+Test Valley,2023/1,sap,42
+Test Valley,2023/1,sap_not_tt,13
+Test Valley,2023/1,tt_new,29
+Test Valley,2023/2,sap,69
+Test Valley,2023/2,sap_not_tt,29
+Test Valley,2023/2,tt_new,40
+Test Valley,2023/3,sap,118
+Test Valley,2023/3,sap_not_tt,20
+Test Valley,2023/3,tt_new,98
+Test Valley,2023/4,sap,31
+Test Valley,2023/4,sap_not_tt,17
+Test Valley,2023/4,tt_new,14
+Test Valley,2024/1,sap,48
+Test Valley,2024/1,sap_not_tt,26
+Test Valley,2024/1,tt_new,22
+Test Valley,2024/2,sap,78
+Test Valley,2024/2,sap_not_tt,44
+Test Valley,2024/2,tt_new,34
+Test Valley,2024/3,sap,76
+Test Valley,2024/3,sap_not_tt,19
+Test Valley,2024/3,tt_new,57
+Test Valley,2024/4,sap,131
+Test Valley,2024/4,sap_not_tt,23
+Test Valley,2024/4,tt_new,108
+Test Valley,2025/1,sap,49
+Test Valley,2025/1,sap_not_tt,6
+Test Valley,2025/1,tt_new,43
+Test Valley,2025/2,sap,89
+Test Valley,2025/2,sap_not_tt,22
+Test Valley,2025/2,tt_new,67
+Test Valley,2025/3,sap,84
+Test Valley,2025/3,sap_not_tt,6
+Test Valley,2025/3,tt_new,78
+Test Valley,2025/4,sap,59
+Test Valley,2025/4,sap_not_tt,15
+Test Valley,2025/4,tt_new,44
+Test Valley,2026/1,sap,50
+Test Valley,2026/1,sap_not_tt,6
+Test Valley,2026/1,tt_new,44
+Test Valley,2026/2,sap,55
+Test Valley,2026/2,sap_not_tt,1
+Test Valley,2026/2,tt_new,54
+Test Valley,2026/3,sap,69
+Test Valley,2026/3,sap_not_tt,11
+Test Valley,2026/3,tt_new,58
+Test Valley,2026/4,sap,34
+Test Valley,2026/4,sap_not_tt,1
+Test Valley,2026/4,tt_new,33
