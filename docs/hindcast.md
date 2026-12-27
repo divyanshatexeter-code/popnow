@@ -76,6 +76,9 @@ Northern Ireland's estimate is the last official figure, so the two are always e
 | Brighton and Hove | published | 2024 | -1.02% | no | 2.43% | 2.75% |
 | Brighton and Hove | published | 2025 | +0.41% | yes | 2.29% | 2.68% |
 
+**Brighton and Hove's ranges are far too narrow**: the official total was inside them at 2 of 10 matches
+(Test Valley 8 of 10). These runs use the new-homes file from before PR 9 (`report_type = 3`).
+
 v1 has no GP data here. New-home records are read as known in each month. All fits converged on R-hat
 within 1.014 with no divergences (the specification asks for 1.01, which Test Valley's 2022 start misses).
 
