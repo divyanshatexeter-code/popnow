@@ -17,6 +17,7 @@ import pandas as pd  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src import uk_model as uk  # noqa: E402
+from src import uk_signals as us  # noqa: E402
 
 DATA = "data/uk/uk_small_area_population.csv.gz"
 OUT = "outputs/uk"
@@ -33,7 +34,7 @@ def load():
 
 def _one(job):
     P, info = load()
-    return uk.backtest(P, info, [job[0]], [job[1]])
+    return uk.backtest(P, info, [job[0]], [job[1]], us.standard_signals(P, info)[0])
 
 
 def nation_errors(r):
@@ -79,7 +80,8 @@ def main(month):
     d.reset_index(names="district").round(3).to_csv(f"{OUT}/backtest_district_detail.csv.gz", index=False)
     chk = checks(a_sc, d_sc)
 
-    A, D = uk.nowcast(P, info[["nation", "district"]], month)
+    signals, k = us.standard_signals(P, info)
+    A, D = uk.nowcast(P, info[["nation", "district"]], month, signals)
     exact = np.isclose(A.groupby("district").pred.sum().reindex(D.index), D.pred, rtol=1e-9).all()
     chk.loc[len(chk)] = ["U6", "UK", 0, float(exact), "exact", "PASS" if exact else "FAIL"]
     chk.round(3).to_csv(f"{OUT}/checks.csv", index=False)
@@ -90,7 +92,7 @@ def main(month):
     N = A.groupby("nation").agg(areas=("pred", "size"), anchor_year=("anchor_year", "first"),
                                 anchor_pop=("anchor_pop", "sum"), pred=("pred", "sum"))
     N.round(0).to_csv(f"{OUT}/nowcast_nations_{month}.csv")
-    json.dump(dict(month=month, areas=int(len(A)), missing=int(A.pred.isna().sum()),
+    json.dump(dict(month=month, gp_cleaning_k=round(k, 4), areas=int(len(A)), missing=int(A.pred.isna().sum()),
                    districts=int(len(D)), uk_total=float(round(A.pred.sum())),
                    checks_passed=int((chk.result == "PASS").sum()), checks=int(len(chk))),
               open(f"{OUT}/summary.json", "w"), indent=1)

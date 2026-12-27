@@ -49,3 +49,26 @@ def test_duplicate_rows_rejected():
     d = pd.DataFrame({"code": ["a", "a"], "year": [2020, 2020], "pop": [1, 2], "nation": "x", "district": "y"})
     with pytest.raises(ValueError):
         uk.to_wide(d)
+
+
+def test_signals_use_only_past_releases():
+    from scripts.run_uk import load
+    from src import uk_signals as us
+    P, info = load()
+    homes = us.homes_signal(P)
+    V = pd.read_csv("data/uk/voa_new_homes_lsoa_2026.csv.gz", index_col=0)
+    code = info.index[info.nation == "Wales"][0]
+    # forecast 2022 -> 2024 seen in June 2024: latest build year published is 2022
+    assert homes(2022, 2, 0).homes_a[code] == V.bp_2022[code] / P[2022][code]
+    assert homes(2022, 2, 1).homes_a[code] == V.bp_2021[code] / P[2022][code]
+    own, common, group = us.load_gp(P, info)
+    base = us.gp_signal(P, info, (own, common, group))(2022, 2, 1)
+    later = common.copy()
+    later[2024] *= 2
+    pd.testing.assert_frame_equal(base, us.gp_signal(P, info, (own, later, group))(2022, 2, 1))
+    assert base.gp[info.index[info.nation == "England"]].notna().all()
+
+
+def test_few_years_give_wider_district_ranges():
+    e = [pd.Series([0.01, 0.02, 0.0]), pd.Series([-0.02, -0.01, 0.0])]
+    assert uk.district_half_width(e) > uk.district_half_width(e * 4)

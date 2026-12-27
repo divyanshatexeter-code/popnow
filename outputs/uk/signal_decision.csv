@@ -1,0 +1,7 @@
+nation,new,against,horizon,years,wins,mape_new,mape_old,decision
+England,homes,growth,1,9,9,1.7013,1.7631,KEEP
+England,homes,growth,2,8,8,2.5322,2.8013,KEEP
+Wales,homes,growth,1,9,9,1.546,1.6062,KEEP
+Wales,homes,growth,2,8,8,2.1927,2.3954,KEEP
+England,homes+gp,homes,1,7,7,1.3697,1.6902,KEEP
+England,homes+gp,homes,2,5,5,1.9276,2.5065,KEEP

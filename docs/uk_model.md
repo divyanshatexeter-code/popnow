@@ -117,3 +117,13 @@ to 1% one year ahead, 2.1% two years ahead and 2.9% three years ahead.
 
     python scripts/run_uk.py --month 2026-12    # about a minute on 4 cores
     python scripts/compare_uk.py                # ABPE comparison and fast-growing areas
+
+## Adding new homes and GP registrations: the rule (written 27 December 2026, before the test)
+
+A signal is kept for a nation only if, on years the model had not seen, it lowers the average error per
+area at **both** one and two years ahead, **and** does so in more than half of the years tested. New
+homes are tested against the growth-only model; GP is then tested against whichever model won.
+
+District ranges: one further change was fixed on 27 December 2026 before its test. Errors are split into a
+shock shared by all districts in a year and district-level scatter. The shared part is widened for having
+few past years (Student t). If U5 still fails, it is reported as a fail and left alone.
