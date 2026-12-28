@@ -94,14 +94,34 @@ This replaces the earlier simple model's 69.9 million, which carried forward gro
 
 Area estimates: `outputs/multi/districts_2026-12.csv`. Every month: `outputs/multi/monthly_districts.csv.gz`.
 
-## Sources not used yet
+## Extra sources tested on 28 December 2026
 
-Student numbers (HESA), National Insurance registrations to overseas nationals (DWP) and pupil numbers (DfE) are
-public by council, but those sites were not reachable from the build machine. Each would have to pass rule M6.
+None of these is used in the estimates. Each was screened outside the model: does it explain what the final model still
+gets wrong one year ahead, using only what earlier years would have taught us? Average error across councils:
+
+| Source | Years tested | Without | With | Decision |
+|---|---|---|---|---|
+| National Insurance registrations to overseas adults (DWP), rate per resident | 2019-2025 | 0.450% | 0.455% | not used |
+| The same, change in rate on the year before | 2020-2025 | 0.477% | 0.490% | not used, worth another look |
+| School pupils aged 5 to 15 (DfE), growth, England | 2019-2025 | 0.527% | 0.526% | not used, no real gain |
+| Student numbers (HESA) | - | - | - | no usable council table found |
+
+- **The change in registrations is the interesting one.** It made 2021 much worse (0.660% to 0.837%), when the pandemic
+  cut registrations, and helped on average over 2022-2025 (0.461% to 0.435%). Leaving out 2021 after seeing the result
+  would be choosing the answer, so it stays out until more years are available.
+- **This is a screen, not a refit** with the source inside the model.
+- **National Insurance gaps:** 12 councils are missing at least one year from 2018 to 2021, because those cells were masked
+  when the table was copied. Northern Ireland is not in the table used.
+- **Pupils:** published by education authority, so only 124 to 132 of the 296 English councils could be tested.
+- **Students:** the HESA site refused automated access. A search found tables by university and by home address before
+  study, not by the council where students live in term time.
+
+Results: `outputs/multi/extra_sources_screen.csv`.
 
 ## Run it
 
     python scripts/backtest_multisource.py      # about 20 seconds on 4 cores
+    python scripts/screen_extra_sources.py      # a few seconds: the extra sources above
     python scripts/run_multisource.py           # about a minute
     python scripts/build_multisource_data.py    # rebuild inputs from the downloads in data/multi/sources.csv
 

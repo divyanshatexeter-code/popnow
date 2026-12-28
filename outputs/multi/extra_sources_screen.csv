@@ -1,0 +1,21 @@
+source,year,councils,slope,error_without,error_with
+"National Insurance registrations, rate",2019,342,0.0499,0.287,0.2983
+"National Insurance registrations, rate",2020,340,-0.0677,0.3588,0.3432
+"National Insurance registrations, rate",2021,338,-0.1269,0.66,0.6469
+"National Insurance registrations, rate",2022,350,-0.1605,0.5547,0.6172
+"National Insurance registrations, rate",2023,350,-0.0159,0.4655,0.4664
+"National Insurance registrations, rate",2024,350,0.0007,0.3453,0.3455
+"National Insurance registrations, rate",2025,350,-0.0294,0.4788,0.4671
+"National Insurance registrations, change in rate",2020,340,-0.0091,0.3588,0.3584
+"National Insurance registrations, change in rate",2021,338,-0.5379,0.66,0.8375
+"National Insurance registrations, change in rate",2022,338,0.3257,0.5523,0.499
+"National Insurance registrations, change in rate",2023,350,0.421,0.4655,0.4674
+"National Insurance registrations, change in rate",2024,350,0.4096,0.3453,0.3361
+"National Insurance registrations, change in rate",2025,350,0.1878,0.4788,0.4392
+"School pupils aged 5 to 15, growth",2019,124,-0.0041,0.3459,0.3464
+"School pupils aged 5 to 15, growth",2020,124,0.0266,0.4863,0.4858
+"School pupils aged 5 to 15, growth",2021,126,0.0461,0.6503,0.643
+"School pupils aged 5 to 15, growth",2022,126,0.0808,0.7645,0.7701
+"School pupils aged 5 to 15, growth",2023,128,0.0622,0.5306,0.5347
+"School pupils aged 5 to 15, growth",2024,128,0.0597,0.3733,0.3639
+"School pupils aged 5 to 15, growth",2025,132,0.0693,0.5376,0.5355
